@@ -66,8 +66,15 @@ final class PurchaseStore {
     private(set) var isPurchasing = false
     var errorMessage: String?
 
-    /// The store products behind the packages, by plan.
-    var products: [Plan: StoreProduct] { packages.mapValues(\.storeProduct) }
+    /// Products fetched straight from the App Store when the Offering didn't
+    /// supply a package for a plan (not current, or products not attached),
+    /// so the paywall can still sell what's configured in App Store Connect.
+    private(set) var directProducts: [Plan: StoreProduct] = [:]
+
+    /// The store products, by plan: the Offering's first, then direct ones.
+    var products: [Plan: StoreProduct] {
+        directProducts.merging(packages.mapValues(\.storeProduct)) { _, offered in offered }
+    }
 
     private var updates: Task<Void, Never>?
 
@@ -119,7 +126,7 @@ final class PurchaseStore {
     // MARK: Paywall copy
 
     /// Whether the store has answered for this plan, so it can be sold.
-    func isLoaded(_ plan: Plan) -> Bool { packages[plan] != nil }
+    func isLoaded(_ plan: Plan) -> Bool { products[plan] != nil }
 
     /// Yearly as a monthly price, "$2.49", in the store's currency. Nil
     /// until Yearly has loaded.
@@ -173,20 +180,43 @@ final class PurchaseStore {
 
     // MARK: Store
 
-    /// Reads the current Offering's Annual and Monthly packages.
+    /// Reads the current Offering's Annual and Monthly packages, trying a few
+    /// times (a first request right after launch can fail), then asks the
+    /// App Store directly for any plan the Offering didn't supply.
     func loadProducts() async {
-        guard Purchases.isConfigured,
-              let offering = try? await Purchases.shared.offerings().current else { return }
+        guard Purchases.isConfigured else { return }
+        var offering: Offering?
+        for attempt in 0..<3 {
+            do {
+                offering = try await Purchases.shared.offerings().current
+                if offering != nil { break }
+                print("[Purchases] no current offering")
+            } catch {
+                print("[Purchases] offerings failed: \(error)")
+            }
+            if attempt < 2 { try? await Task.sleep(for: .milliseconds(700 * (attempt + 1))) }
+        }
         var loaded: [Plan: Package] = [:]
-        if let annual = offering.annual { loaded[.yearly] = annual }
-        if let monthly = offering.monthly { loaded[.monthly] = monthly }
-        // Fall back to matching product IDs if the packages use custom types.
-        for package in offering.availablePackages {
-            if let plan = Plan(rawValue: package.storeProduct.productIdentifier), loaded[plan] == nil {
-                loaded[plan] = package
+        if let offering {
+            if let annual = offering.annual { loaded[.yearly] = annual }
+            if let monthly = offering.monthly { loaded[.monthly] = monthly }
+            // Fall back to matching product IDs if the packages use custom types.
+            for package in offering.availablePackages {
+                if let plan = Plan(rawValue: package.storeProduct.productIdentifier), loaded[plan] == nil {
+                    loaded[plan] = package
+                }
             }
         }
         packages = loaded
+
+        let missing = Plan.allCases.filter { loaded[$0] == nil }
+        if !missing.isEmpty {
+            let found = await Purchases.shared.products(missing.map(\.rawValue))
+            if found.isEmpty { print("[Purchases] App Store returned no products for \(missing.map(\.rawValue))") }
+            for product in found {
+                if let plan = Plan(rawValue: product.productIdentifier) { directProducts[plan] = product }
+            }
+        }
         await refreshTrials()
     }
 
@@ -217,21 +247,59 @@ final class PurchaseStore {
         guard Purchases.isConfigured else {
             return .failed(String(localized: "Purchases aren’t set up in this build."))
         }
-        if packages[plan] == nil { await loadProducts() }
-        guard let package = packages[plan] else {
-            return .failed(String(localized: "The App Store isn’t available right now. Try again in a moment."))
+        if !isLoaded(plan) { await loadProducts() }
+        guard isLoaded(plan) else {
+            return .failed(String(localized: "We couldn’t reach the App Store to load this plan. Check your connection and try again."))
         }
         isPurchasing = true
         defer { isPurchasing = false }
         do {
-            let result = try await Purchases.shared.purchase(package: package)
+            let result: PurchaseResultData
+            if let package = packages[plan] {
+                result = try await Purchases.shared.purchase(package: package)
+            } else if let product = directProducts[plan] {
+                result = try await Purchases.shared.purchase(product: product)
+            } else {
+                return .failed(String(localized: "This plan isn’t available right now. Please try again in a moment."))
+            }
             if result.userCancelled { return .cancelled }
             apply(result.customerInfo)
-            return isPro ? .purchased : .failed(String(localized: "The purchase went through but Pro didn’t unlock. Tap Restore to try again."))
+            if !isPro { await confirmUnlock() }
+            return isPro ? .purchased : .failed(String(localized: "Your purchase went through, but Pro hasn’t unlocked yet. Tap Restore in a moment and it will."))
         } catch {
-            if (error as NSError).code == ErrorCode.paymentPendingError.rawValue { return .pending }
-            if (error as NSError).code == ErrorCode.purchaseCancelledError.rawValue { return .cancelled }
-            return .failed(error.localizedDescription)
+            print("[Purchases] purchase failed: \(error)")
+            let code = (error as NSError).code
+            if code == ErrorCode.paymentPendingError.rawValue { return .pending }
+            if code == ErrorCode.purchaseCancelledError.rawValue { return .cancelled }
+            return .failed(Self.message(for: error))
+        }
+    }
+
+    /// RevenueCat can take a moment to confirm a new purchase (more so in
+    /// the sandbox): ask again a few times before calling it a failure.
+    private func confirmUnlock() async {
+        for attempt in 0..<4 where !isPro {
+            try? await Task.sleep(for: .milliseconds(800 * (attempt + 1)))
+            if let info = try? await Purchases.shared.customerInfo(fetchPolicy: .fetchCurrent) { apply(info) }
+            if !isPro, let info = try? await Purchases.shared.syncPurchases() { apply(info) }
+        }
+    }
+
+    /// A plain-words reason, never the raw framework text.
+    private static func message(for error: Error) -> String {
+        switch ErrorCode(rawValue: (error as NSError).code) {
+        case .networkError, .offlineConnectionError:
+            String(localized: "You seem to be offline. Check your connection and try again.")
+        case .storeProblemError:
+            String(localized: "The App Store had a problem. You haven’t been charged. Please try again in a moment.")
+        case .purchaseNotAllowedError:
+            String(localized: "Purchases aren’t allowed on this device. Check Screen Time restrictions in Settings.")
+        case .productNotAvailableForPurchaseError, .purchaseInvalidError:
+            String(localized: "This plan isn’t available right now. Please try again in a moment.")
+        case .receiptAlreadyInUseError:
+            String(localized: "This Apple Account already has Pro on another profile. Tap Restore to use it here.")
+        default:
+            String(localized: "We couldn’t complete the purchase. You haven’t been charged. Please try again, or tap Restore.")
         }
     }
 
