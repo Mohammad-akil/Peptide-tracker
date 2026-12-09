@@ -18,7 +18,7 @@ struct RootView: View {
     /// After setup: the paywall (unless already Pro).
     @State private var showsSetupPaywall = false
 
-    private static let welcomeSeenKey = "welcome.seen"
+    static let welcomeSeenKey = "welcome.seen"
 
     init(startsWithOnboarding: Bool) {
         _showsOnboarding = State(initialValue: startsWithOnboarding)
@@ -125,15 +125,11 @@ struct RootView: View {
         #endif
     }
 
-    /// Leaves setup for the paywall (unless already Pro), then Today.
+    /// Setup ends on the hard paywall, so by now they're Pro (or it's a
+    /// debug build's close button): on to Today.
     private func finishOnboarding() {
         hasSeenWelcome = true
         showsOnboarding = false
-        Task {
-            try? await Task.sleep(for: .milliseconds(450))
-            // The app stays on Today; the user adds a medicine with "+".
-            if !purchases.isPro { showsSetupPaywall = true }
-        }
     }
 
     private func updateHardPaywall() {

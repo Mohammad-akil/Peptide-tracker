@@ -209,12 +209,21 @@ final class CloudSync {
     }
 
     private static func status(for error: Error) -> Status {
-        guard let error = error as? CKError else { return .failed(error.localizedDescription) }
+        guard let error = error as? CKError else {
+            return .failed(String(localized: "Something went wrong while syncing. Your data is safe on this device. Please try again in a bit."))
+        }
         switch error.code {
         case .notAuthenticated: return .noAccount
         case .networkUnavailable, .networkFailure: return .failed(String(localized: "You’re offline. It’ll sync when you’re back online."))
-        case .quotaExceeded: return .failed(String(localized: "Your iCloud storage is full."))
-        default: return .failed(error.localizedDescription)
+        case .quotaExceeded: return .failed(String(localized: "Your iCloud storage is full. Free up some space in Settings → [your name] → iCloud, then try again."))
+        case .permissionFailure, .badContainer, .missingEntitlement:
+            return .failed(String(localized: "Doseday can’t use iCloud right now. Check that iCloud is on for Doseday in Settings → [your name] → iCloud."))
+        case .serverRejectedRequest, .invalidArguments, .unknownItem, .internalError:
+            return .failed(String(localized: "iCloud sync isn’t ready yet on our side. Your data is safe on this device. Please try again later or after the next update."))
+        case .requestRateLimited, .zoneBusy, .serviceUnavailable:
+            return .failed(String(localized: "iCloud is busy right now. We’ll try again soon."))
+        default:
+            return .failed(String(localized: "Couldn’t sync with iCloud. Your data is safe on this device. Please try again in a bit."))
         }
     }
 

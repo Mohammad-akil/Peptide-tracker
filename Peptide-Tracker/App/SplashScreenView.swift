@@ -13,12 +13,17 @@ struct SplashScreenView: View {
     static let entranceDuration: Duration = .milliseconds(800)
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(PurchaseStore.self) private var purchases
     @State private var hasStarted = false
     @State private var showsMark = false
     @State private var showsPill = false
     @State private var ringProgress: CGFloat = 0
     @State private var isFlowing = false
     @State private var isTextVisible = false
+
+    /// Known once the App Store has answered; until then it plays as the
+    /// plain splash, so a non-Pro user never sees the Pro treatment.
+    private var isPro: Bool { purchases.hasCheckedEntitlements && purchases.isPro }
 
     var body: some View {
         ZStack {
@@ -95,7 +100,7 @@ struct SplashScreenView: View {
 
     private var brand: some View {
         VStack(spacing: 24) {
-            SplashMark(showsMark: showsMark, showsPill: showsPill, ringProgress: ringProgress)
+            SplashMark(showsMark: showsMark, showsPill: showsPill, ringProgress: ringProgress, ringColor: isPro ? Color(hex: 0xFFD66B) : .white)
                 .scaleEffect(isFlowing && !reduceMotion ? 1.018 : 1)
 
             // Inserted into the layout (not just faded) so the stack
@@ -106,7 +111,20 @@ struct SplashScreenView: View {
                     .foregroundStyle(.white)
                     .transition(.opacity.combined(with: .offset(y: 12)))
             }
+
+            // Pro members get a small badge under the name.
+            if isPro && isTextVisible {
+                Text("PRO")
+                    .font(.system(size: 13, weight: .heavy))
+                    .kerning(1.5)
+                    .foregroundStyle(Color(hex: 0x3A2A00))
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 5)
+                    .background(Color(hex: 0xFFD66B), in: .capsule)
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+            }
         }
+        .animation(.spring(response: 0.45, dampingFraction: 0.75), value: isPro)
     }
 }
 
@@ -116,6 +134,7 @@ private struct SplashMark: View {
     let showsMark: Bool
     let showsPill: Bool
     let ringProgress: CGFloat
+    var ringColor: Color = .white
 
     /// How far round the icon's ring is filled.
     static let progress: CGFloat = 0.73
@@ -132,7 +151,8 @@ private struct SplashMark: View {
 
             Circle()
                 .trim(from: 0, to: ringProgress)
-                .stroke(Color.white, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .stroke(ringColor, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .animation(.easeInOut(duration: 0.4), value: ringColor)
                 .rotationEffect(.degrees(-90))
                 .opacity(ringProgress > 0 ? 1 : 0)
 
@@ -157,4 +177,5 @@ private struct SplashMark: View {
 
 #Preview {
     SplashScreenView(isFinishing: false, isRevealingApp: false)
+        .environment(PurchaseStore())
 }

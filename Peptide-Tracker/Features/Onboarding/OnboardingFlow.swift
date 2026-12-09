@@ -2,9 +2,10 @@ import SwiftUI
 
 /// First-run setup: Get started → feature tour → Welcome → the GLP-1,
 /// body and goal questions (with a few info screens between) → setting
-/// up → the paywall. Steps that don't apply to the answers are skipped.
+/// up → the hard paywall. Steps that don't apply to the answers are skipped.
 struct OnboardingFlow: View {
     @Environment(MedicineStore.self) private var store
+    @Environment(PurchaseStore.self) private var purchases
     /// Called with whether to open Add straight away.
     let onFinish: (Bool) -> Void
 
@@ -35,8 +36,13 @@ struct OnboardingFlow: View {
                     .transition(.push(from: .trailing))
             case .settingUp:
                 // Full screen, no back or progress bar; moves on by itself.
-                SettingUpStep(answers: answers) { finish(adding: true) }
+                SettingUpStep(answers: answers) { showPaywall() }
                     .padding(.horizontal, 20)
+                    .transition(.opacity)
+            case .paywall:
+                // The last step, and a hard one: the app opens only once
+                // they've subscribed or restored.
+                JourneyPaywallView { finish(adding: true) }
                     .transition(.opacity)
             default:
                 questionFrame
@@ -99,15 +105,39 @@ struct OnboardingFlow: View {
         case .comparison: ComparisonStep(answers: answers)
         case .sideEffects: SideEffectsQuestion(answers: $answers)
         case .reason: ReasonQuestion(answers: $answers)
+        case .challenges: ChallengesQuestion(answers: $answers)
+        case .statements: StatementsStep(answers: $answers)
+        case .solution: SolutionStep(answers: answers)
+        case .reminders: RemindersPrimingStep(answers: answers)
+        case .demo: FirstDoseDemoStep(answers: answers)
         default: EmptyView()
         }
     }
 
+    @ViewBuilder
     private var bottomBar: some View {
-        Button("Continue", action: advance)
-            .buttonStyle(.glassPrimary)
+        if step == .reminders {
+            VStack(spacing: 4) {
+                Button("Turn on reminders") {
+                    Task {
+                        store.settings.notificationsEnabled = await store.scheduler.requestAuthorization()
+                        advance()
+                    }
+                }
+                .buttonStyle(.glassPrimary)
+                Button("Not now", action: advance)
+                    .font(.system(size: 17))
+                    .foregroundStyle(AppTheme.ColorToken.secondaryText)
+                    .frame(height: 44)
+            }
             .padding(.horizontal, 20)
             .padding(.bottom, 8)
+        } else {
+            Button("Continue", action: advance)
+                .buttonStyle(.glassPrimary)
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+        }
     }
 
     // MARK: Navigation
@@ -136,9 +166,17 @@ struct OnboardingFlow: View {
         go(to: previous)
     }
 
-    private func finish(adding: Bool) {
+    /// Saves their answers, then the paywall (skipped if already Pro).
+    private func showPaywall() {
         answers.apply(to: &store.settings)
         for entry in answers.weighIns { store.logWeight(kilograms: entry.kilograms, on: entry.day, asksForRating: false) }
+        // If they quit here, the next launch skips setup (their answers are
+        // saved) and the app's own hard paywall is the gate.
+        UserDefaults.standard.set(true, forKey: RootView.welcomeSeenKey)
+        if purchases.isPro { onFinish(true) } else { go(to: .paywall) }
+    }
+
+    private func finish(adding: Bool) {
         onFinish(adding)
     }
 }
@@ -146,4 +184,5 @@ struct OnboardingFlow: View {
 #Preview {
     OnboardingFlow { _ in }
         .environment(MedicineStore.preview(sample: false))
+        .environment(PurchaseStore())
 }

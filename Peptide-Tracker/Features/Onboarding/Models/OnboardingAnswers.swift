@@ -30,6 +30,9 @@ struct OnboardingAnswers {
     var otherConcern = ""
     var reasons: Set<GoalReason> = []
     var otherReason = ""
+    /// Only tailors the later setup screens; never saved.
+    var challenges: Set<OnboardingChallenge> = []
+    var agreed: Set<OnboardingChallenge> = []
 
     /// Where the goal slider starts: the top of the healthy BMI range, or
     /// 10% below now if that's closer, never above the current weight.
@@ -95,6 +98,8 @@ struct OnboardingAnswers {
         case .pace: pace = .balanced
         case .sideEffects: concerns = []; otherConcern = ""
         case .reason: reasons = []; otherReason = ""
+        case .challenges: challenges = []
+        case .statements: agreed = []
         default: break
         }
     }

@@ -7,9 +7,11 @@ enum OnboardingStep: Int, CaseIterable, Comparable {
     case getStarted, tour, welcome
     case journey, route, medication, dose, device, frequency
     case height, weight, start, goal, momentum, pace, comparison
-    case sideEffects, reason, settingUp
+    case sideEffects, reason
+    case challenges, statements, solution, reminders, demo
+    case settingUp, paywall
 
-    static let questionCount = 13
+    static let questionCount = 15
 
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 
@@ -30,12 +32,14 @@ enum OnboardingStep: Int, CaseIterable, Comparable {
         case .goal, .momentum: 10
         case .pace, .comparison: 11
         case .sideEffects: 12
-        case .reason, .settingUp: 13
+        case .reason: 13
+        case .challenges: 14
+        case .statements, .solution, .reminders, .demo, .settingUp, .paywall: 15
         }
     }
 
     var isQuestion: Bool {
-        [.journey, .route, .medication, .dose, .device, .frequency, .height, .weight, .start, .goal, .pace, .sideEffects, .reason].contains(self)
+        [.journey, .route, .medication, .dose, .device, .frequency, .height, .weight, .start, .goal, .pace, .sideEffects, .reason, .challenges, .statements].contains(self)
     }
 
     var next: Self? { Self(rawValue: rawValue + 1) }

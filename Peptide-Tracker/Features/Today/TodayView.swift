@@ -222,7 +222,7 @@ struct TodayView: View {
                     isPinned = DoseActivityController.start(store: store)
                     router.showToast(isPinned
                         ? String(localized: "Next dose pinned to Lock Screen")
-                        : String(localized: "Couldn’t pin. Check Live Activities in Settings."))
+                        : DoseActivityController.lastFailureMessage ?? String(localized: "Couldn’t pin. Check Live Activities in Settings."))
                 }
             } label: {
                 Label(isPinned ? "Unpin from Lock Screen" : "Pin next dose to Lock Screen", systemImage: isPinned ? "pin.slash" : "pin.fill")

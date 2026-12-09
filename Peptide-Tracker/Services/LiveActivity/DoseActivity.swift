@@ -34,6 +34,22 @@ enum DoseActivityController {
 
     static var isAvailable: Bool { ActivityAuthorizationInfo().areActivitiesEnabled }
 
+    /// A short, human reason the last attempt to pin failed, for the toast.
+    private(set) static var lastFailureMessage: String?
+
+    private static func message(for error: Error) -> String {
+        switch error as? ActivityAuthorizationError {
+        case .denied:
+            String(localized: "Live Activities are off for Doseday. Turn them on in Settings → Doseday.")
+        case .globalMaximumExceeded, .targetMaximumExceeded:
+            String(localized: "Too many Live Activities are running. Close one and try again.")
+        case .visibility:
+            String(localized: "Open Doseday and try pinning again.")
+        default:
+            String(localized: "Couldn’t pin right now. Please try again in a moment.")
+        }
+    }
+
     /// Whether the person asked for the card, independent of whether one is
     /// on screen right now.
     static var isPinned: Bool {
@@ -54,7 +70,11 @@ enum DoseActivityController {
     /// "Pin to Lock Screen" on Today. Returns whether the card is up.
     @discardableResult
     static func start(store: MedicineStore) -> Bool {
-        guard isAvailable else { return false }
+        lastFailureMessage = nil
+        guard isAvailable else {
+            lastFailureMessage = String(localized: "Live Activities are off for Doseday. Turn them on in Settings → Doseday.")
+            return false
+        }
         isPinned = true
         if isRunning {
             refresh(store: store)
@@ -123,6 +143,7 @@ enum DoseActivityController {
             return true
         } catch {
             print("[DoseActivity] request failed: \(error)")
+            lastFailureMessage = message(for: error)
             return false
         }
     }

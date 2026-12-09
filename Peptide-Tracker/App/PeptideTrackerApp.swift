@@ -95,6 +95,15 @@ struct PeptideTrackerApp: App {
         try? await Task.sleep(for: Self.minimumSplashDuration)
         guard !Task.isCancelled else { return }
 
+        // Give the App Store a moment to say whether they're Pro (the
+        // answer is usually cached), so the splash can show it. Never
+        // longer than about 0.6 s.
+        for _ in 0..<8 where !appDelegate.purchases.hasCheckedEntitlements {
+            try? await Task.sleep(for: .milliseconds(75))
+        }
+        // Let the Pro badge land before the splash leaves.
+        if appDelegate.purchases.isPro { try? await Task.sleep(for: .milliseconds(450)) }
+
         isFinishingLaunchAnimation = true
         try? await Task.sleep(for: Self.logoExitDuration)
         guard !Task.isCancelled else { return }
