@@ -112,6 +112,9 @@ struct BodyStatsCard: View {
                 .frame(minHeight: 52)
                 .accessibilityElement(children: .combine)
             }
+
+            SourceLink(source: .bmi)
+                .padding(.horizontal, 16)
         }
         .padding(.bottom, 4)
         .groupedCard()

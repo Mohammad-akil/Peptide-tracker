@@ -41,13 +41,28 @@ enum SharedData {
             if settings?.showsMedicineName == false {
                 medicines = medicines.map { medicine in
                     var medicine = medicine
-                    medicine.name = medicine.type == "other" ? String(localized: "Medicine") : medicine.type.capitalized
+                    medicine.name = Self.typeName(medicine.type)
                     return medicine
                 }
             }
         }
 
         private enum Keys: String, CodingKey { case medicines, doseLogs, checkIns, settings }
+
+        /// The type's name in the user's language.
+        private static func typeName(_ type: String) -> String {
+            switch type {
+            case "capsule": String(localized: "Pill")
+            case "tablet": String(localized: "Tablet")
+            case "injection": String(localized: "Injection")
+            case "liquid": String(localized: "Liquid")
+            case "drops": String(localized: "Drops")
+            case "inhaler": String(localized: "Inhaler")
+            case "powder": String(localized: "Powder")
+            case "cream": String(localized: "Cream")
+            default: String(localized: "Medicine")
+            }
+        }
 
         private struct Settings: Decodable {
             var showsMedicineName: Bool?

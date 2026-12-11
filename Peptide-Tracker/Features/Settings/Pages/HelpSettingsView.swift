@@ -29,7 +29,7 @@ struct HelpSettingsView: View {
         ]),
         Topic(title: String(localized: "Your data"), questions: [
             (String(localized: "Where is my data kept?"),
-             String(localized: "On this iPhone and, with iCloud sync on, in your private iCloud. There’s no account and nothing is sent to us. Deleting the app removes it from this iPhone; your iCloud copy stays until you delete it.")),
+             String(localized: "On this device. There’s no account and your health data isn’t sent to us. Deleting the app deletes everything it saved.")),
             (String(localized: "How do I share my medicines with my doctor?"),
              String(localized: "Settings → Export medicine list makes a PDF of every medicine and its schedule. Settings → Report shares how you’ve been doing with your doses.")),
             (String(localized: "Can I track medicines for someone else?"),

@@ -36,17 +36,17 @@ private struct AdherenceReportPage: View {
 
             HStack(spacing: 28) {
                 figure((report.rate ?? 0).percentLabel, String(localized: "of doses taken"))
-                figure("\(report.taken)", "taken")
-                figure("\(report.missed)", "missed")
+                figure("\(report.taken)", String(localized: "taken"))
+                figure("\(report.missed)", String(localized: "missed"))
                 figure("\(report.streak)", report.streak == 1 ? String(localized: "day streak") : String(localized: "days streak"))
             }
 
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
                 GridRow {
-                    header("Medicine")
-                    header("Taken")
-                    header("Due")
-                    header("Rate")
+                    header(String(localized: "Medicine"))
+                    header(String(localized: "Taken"))
+                    header(String(localized: "Due"))
+                    header(String(localized: "Rate"))
                 }
                 Divider().gridCellUnsizedAxes(.horizontal)
                 ForEach(report.medicines) { entry in
@@ -92,12 +92,12 @@ private struct AdherenceReportPage: View {
     @ViewBuilder
     private func healthSections(_ health: VisitHealthSummary) -> some View {
         if health.weightStart != nil || health.moodAverage != nil {
-            sectionTitle("Health")
+            sectionTitle(String(localized: "Health"))
             HStack(spacing: 28) {
                 if let start = health.weightStart, let end = health.weightEnd {
                     figure(health.weightUnit.format(end), String(localized: "weight now"))
                     let change = health.weightUnit.value(fromKilograms: end - start)
-                    figure(String(localized: "\(change >= 0 ? "+" : "")\(change.formatted(.number.precision(.fractionLength(1)))) \(health.weightUnit.rawValue)"), "change")
+                    figure(String(localized: "\(change >= 0 ? "+" : "")\(change.formatted(.number.precision(.fractionLength(1)))) \(health.weightUnit.rawValue)"), String(localized: "change"))
                 }
                 if let mood = health.moodAverage {
                     figure(mood.formatted(.number.precision(.fractionLength(1))) + " / 5", String(localized: "average mood"))
@@ -110,9 +110,9 @@ private struct AdherenceReportPage: View {
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 8) {
                 GridRow {
                     header(String(localized: "Side effect"))
-                    header("Times")
-                    header("Worst")
-                    header("Pattern")
+                    header(String(localized: "Count"))
+                    header(String(localized: "Worst"))
+                    header(String(localized: "Pattern"))
                 }
                 Divider().gridCellUnsizedAxes(.horizontal)
                 ForEach(health.sideEffects, id: \.kind) { line in

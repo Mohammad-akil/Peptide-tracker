@@ -157,8 +157,7 @@ struct Medicine: Identifiable, Codable, Hashable {
     /// "8:00 and 20:00", "8:00, 14:00 and 20:00"
     var scheduleList: String {
         let labels = intakeTimes.map(\.label)
-        guard labels.count > 1 else { return labels.first ?? "" }
-        return labels.dropLast().joined(separator: ", ") + " and " + labels.last!
+        return labels.formatted(.list(type: .and).locale(AppLanguage.current.locale))
     }
 }
 

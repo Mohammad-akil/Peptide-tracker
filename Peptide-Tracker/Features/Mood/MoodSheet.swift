@@ -140,7 +140,7 @@ struct MoodHistoryView: View {
                 } else {
                     Text("–").font(.system(size: 24, weight: .heavy))
                 }
-                Text(common.map { String(localized: "mostly \($0.title.lowercased())") } ?? "no moods yet")
+                Text(common.map { String(localized: "mostly \($0.title.lowercased())") } ?? String(localized: "no moods yet"))
                     .font(.system(size: 12, weight: .medium))
                     .foregroundStyle(AppTheme.ColorToken.secondaryText)
             }
@@ -187,7 +187,7 @@ struct MoodHistoryView: View {
                         if let mood {
                             mood.illustration.resizable().scaledToFit().frame(width: 20, height: 20)
                         }
-                        Text("\(day.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(mood?.title ?? "Not logged")")
+                        Text("\(day.formatted(.dateTime.weekday(.wide).day().month(.wide))) · \(mood?.title ?? String(localized: "Not logged"))")
                     }
                 } else {
                     Text("Tap a square to see that day.")

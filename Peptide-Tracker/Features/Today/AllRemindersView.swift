@@ -94,7 +94,7 @@ struct AllRemindersView: View {
                 .frame(width: 44, height: 44)
                 .background(store.settings.notificationsEnabled ? AppTheme.ColorToken.accent : Urgency.low.tint, in: .circle)
             VStack(alignment: .leading, spacing: 2) {
-                Text(needing > 0 ? (needing == 1 ? String(localized: "1 medicine needs a refill") : String(localized: "\(needing) medicines need a refill")) : "Nothing needs a refill")
+                Text(needing > 0 ? (needing == 1 ? String(localized: "1 medicine needs a refill") : String(localized: "\(needing) medicines need a refill")) : String(localized: "Nothing needs a refill"))
                     .font(.system(size: 17, weight: .semibold))
                 Group {
                     if !store.settings.notificationsEnabled {

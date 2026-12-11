@@ -43,11 +43,11 @@ struct StockForecastCard: View {
                 ForEach(points) { point in
                     AreaMark(x: .value("Day", point.day), y: .value("Stock", point.stock))
                         .foregroundStyle(by: .value("Series", point.series))
-                        .opacity(point.series == "Now" ? 0.12 : 0)
+                        .opacity(point.series == String(localized: "Now") ? 0.12 : 0)
                         .interpolationMethod(.linear)
                     LineMark(x: .value("Day", point.day), y: .value("Stock", point.stock), series: .value("Series", point.series))
                         .foregroundStyle(by: .value("Series", point.series))
-                        .lineStyle(point.series == "Now" ? StrokeStyle(lineWidth: 3, lineCap: .round) : StrokeStyle(lineWidth: 2, dash: [4, 4]))
+                        .lineStyle(point.series == String(localized: "Now") ? StrokeStyle(lineWidth: 3, lineCap: .round) : StrokeStyle(lineWidth: 2, dash: [4, 4]))
                 }
                 if showsReminder {
                     RuleMark(x: .value("Reminder", reminderDay))
@@ -62,8 +62,8 @@ struct StockForecastCard: View {
                     .foregroundStyle(AppTheme.ColorToken.separator)
             }
             .chartForegroundStyleScale([
-                "Now": medicine.urgency.tint,
-                "Before": AppTheme.ColorToken.tertiaryText,
+                String(localized: "Now"): medicine.urgency.tint,
+                String(localized: "Before"): AppTheme.ColorToken.tertiaryText,
             ])
             .chartLegend(todaysRefill == nil ? .hidden : .visible)
             .chartLegend(position: .top, alignment: .trailing)

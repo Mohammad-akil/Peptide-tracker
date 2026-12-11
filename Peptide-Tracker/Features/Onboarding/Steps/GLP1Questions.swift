@@ -162,11 +162,14 @@ struct DoseQuestion: View {
             ) {
                 if answers.isOtherDose {
                     ChoiceDivider()
-                    OnboardingField(label: String(localized: "Your dose"), placeholder: answers.medication?.doseUnit == "units" ? String(localized: "e.g. 24 units") : String(localized: "e.g. 0.75 mg"), text: $answers.otherDose)
+                    OnboardingField(label: String(localized: "Your dose"), placeholder: answers.medication?.usesUnits == true ? String(localized: "e.g. 24 units") : String(localized: "e.g. 0.75 mg"), text: $answers.otherDose)
                         .keyboardType(.decimalPad)
                 }
             }
             .stagger(doses.count)
+
+            HealthSourceNote(source: .drugLabels)
+                .stagger(doses.count + 1)
         }
     }
 
@@ -277,7 +280,7 @@ struct FrequencyQuestion: View {
                         .foregroundStyle(AppTheme.ColorToken.secondaryText)
                     Picker("Days between doses", selection: $answers.customIntervalDays) {
                         ForEach(1...21, id: \.self) { days in
-                            Text(days == 1 ? "Every day" : String(localized: "Every \(days) days")).tag(days)
+                            Text(days == 1 ? String(localized: "Every day") : String(localized: "Every \(days) days")).tag(days)
                         }
                     }
                     .pickerStyle(.wheel)

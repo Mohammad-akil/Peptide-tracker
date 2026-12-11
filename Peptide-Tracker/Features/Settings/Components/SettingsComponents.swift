@@ -6,7 +6,7 @@ import SwiftUI
 enum SettingsPage: Hashable {
     case remindersGroup, health, careTeam, data, appearance
     case reminders, notifications, doses, pharmacy, contacts, tracking, report, help, about
-    case privacy, travel, icloud
+    case privacy, travel
     #if DEBUG
     case developer
     #endif
@@ -29,7 +29,6 @@ enum SettingsPage: Hashable {
         case .about: String(localized: "About")
         case .privacy: String(localized: "Privacy")
         case .travel: String(localized: "Travel")
-        case .icloud: String(localized: "iCloud sync")
         #if DEBUG
         case .developer: String(localized: "Developer")
         #endif
@@ -54,7 +53,6 @@ enum SettingsPage: Hashable {
         case .about: "info.circle.fill"
         case .privacy: "hand.raised.fill"
         case .travel: "airplane"
-        case .icloud: "icloud.fill"
         #if DEBUG
         case .developer: "hammer.fill"
         #endif
@@ -80,7 +78,6 @@ enum SettingsPage: Hashable {
         case .about: Color(hex: 0x8E8E93)      // grey
         case .privacy: Color(hex: 0x0A84FF)    // blue
         case .travel: Color(hex: 0xFF9F0A)     // orange
-        case .icloud: Color(hex: 0x32ADE6)     // cyan
         #if DEBUG
         case .developer: Color(hex: 0x5E5CE6)  // indigo
         #endif
@@ -106,7 +103,6 @@ enum SettingsPage: Hashable {
         case .about: AboutSettingsView()
         case .privacy: PrivacySettingsView()
         case .travel: TravelSettingsView()
-        case .icloud: ICloudSettingsView()
         #if DEBUG
         case .developer: DeveloperSettingsView()
         #endif

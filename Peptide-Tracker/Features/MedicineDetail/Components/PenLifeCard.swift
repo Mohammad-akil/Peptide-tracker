@@ -21,9 +21,9 @@ struct PenLifeCard: View {
     private var noun: String {
         switch medicine.type {
         case .injection: String(localized: "pen or vial")
-        case .inhaler: "inhaler"
-        case .cream: "tube"
-        default: "bottle"
+        case .inhaler: String(localized: "inhaler")
+        case .cream: String(localized: "tube")
+        default: String(localized: "bottle")
         }
     }
 

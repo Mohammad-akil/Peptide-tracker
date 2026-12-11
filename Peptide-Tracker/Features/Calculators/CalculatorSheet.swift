@@ -11,7 +11,6 @@ struct CalculatorSheet: View {
 
     @Environment(MedicineStore.self) private var store
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.openURL) private var openURL
     @Environment(AppRouter.self) private var router
     @State private var range = HistoryRange.threeMonths
 
@@ -134,7 +133,7 @@ struct CalculatorSheet: View {
         return Button {
             store.saveCalculatorResult(current)
             HapticFeedback.notification(.success)
-            router.show(.success("Saved", message: "\(kind.title): \(kind.format(current.value))"))
+            router.show(.success(String(localized: "Saved"), message: "\(kind.title): \(kind.format(current.value))"))
         } label: {
             Label(isSaved ? "Saved today" : (today == nil ? "Save to history" : "Update today’s result"),
                   systemImage: isSaved ? "checkmark" : "square.and.arrow.down")
@@ -316,9 +315,9 @@ struct CalculatorSheet: View {
         return VStack(alignment: .leading, spacing: 14) {
             bigNumber(calories, unit: String(localized: "kcal / day"), caption: goal.title)
             HStack(spacing: 10) {
-                macroTile("Protein", grams.protein, percent: split.percentages.protein, tint: Color(hex: 0xFF453A))
-                macroTile("Carbs", grams.carbs, percent: split.percentages.carbs, tint: Color(hex: 0xFF9F0A))
-                macroTile("Fat", grams.fat, percent: split.percentages.fat, tint: Color(hex: 0x30B0C7))
+                macroTile(String(localized: "Protein"), grams.protein, percent: split.percentages.protein, tint: Color(hex: 0xFF453A))
+                macroTile(String(localized: "Carbs"), grams.carbs, percent: split.percentages.carbs, tint: Color(hex: 0xFF9F0A))
+                macroTile(String(localized: "Fat"), grams.fat, percent: split.percentages.fat, tint: Color(hex: 0x30B0C7))
             }
         }
     }
@@ -362,7 +361,7 @@ struct CalculatorSheet: View {
                     }
                     .padding(.horizontal, 16)
                     FormRow(title: String(localized: "Age")) {
-                        CountStepper(value: $age, range: 18...100, accessibilityName: "age", isTypeable: true)
+                        CountStepper(value: $age, range: 18...100, accessibilityName: String(localized: "age"), isTypeable: true)
                     }
                     .padding(.horizontal, 16)
                 }
@@ -384,10 +383,10 @@ struct CalculatorSheet: View {
 
             if kind.usesActivity {
                 GroupedSection(title: String(localized: "Activity"), footer: activity.detail) {
-                    menuRow("Level", selection: $activity, options: ActivityLevel.allCases, title: \.title, showsDivider: kind == .macros)
+                    menuRow(String(localized: "Level"), selection: $activity, options: ActivityLevel.allCases, title: \.title, showsDivider: kind == .macros)
                     if kind == .macros {
-                        menuRow("Goal", selection: $goal, options: CalorieGoal.allCases, title: \.title)
-                        menuRow("Diet", selection: $split, options: MacroSplit.allCases, title: \.title, showsDivider: false)
+                        menuRow(String(localized: "Goal"), selection: $goal, options: CalorieGoal.allCases, title: \.title)
+                        menuRow(String(localized: "Diet"), selection: $split, options: MacroSplit.allCases, title: \.title, showsDivider: false)
                     }
                 }
             }
@@ -404,9 +403,9 @@ struct CalculatorSheet: View {
         } else {
             FormRow(title: String(localized: "Height")) {
                 HStack(spacing: 8) {
-                    CountStepper(value: feet, range: 4...7, accessibilityName: "feet")
+                    CountStepper(value: feet, range: 4...7, accessibilityName: String(localized: "feet"))
                     Text("ft").foregroundStyle(AppTheme.ColorToken.secondaryText)
-                    CountStepper(value: inches, range: 0...11, accessibilityName: "inches")
+                    CountStepper(value: inches, range: 0...11, accessibilityName: String(localized: "inches"))
                     Text("in").foregroundStyle(AppTheme.ColorToken.secondaryText)
                 }
             }
@@ -449,13 +448,7 @@ struct CalculatorSheet: View {
                 .font(.system(size: 13))
                 .foregroundStyle(AppTheme.ColorToken.secondaryText)
                 .fixedSize(horizontal: false, vertical: true)
-            Button { openURL(kind.source.url) } label: {
-                Label("Source: \(kind.source.title)", systemImage: "book.closed.fill")
-                    .font(.system(size: 13, weight: .semibold))
-                    .foregroundStyle(AppTheme.ColorToken.accent)
-                    .multilineTextAlignment(.leading)
-            }
-            .buttonStyle(.plain)
+            SourceLink(source: kind.source)
         }
         .padding(.horizontal, 4)
     }

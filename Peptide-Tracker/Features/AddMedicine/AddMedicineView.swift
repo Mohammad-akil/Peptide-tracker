@@ -148,18 +148,18 @@ struct AddMedicineView: View {
         VStack(alignment: .leading, spacing: 8) {
             GroupedSection(title: String(localized: "Medicine")) {
                 ControlRow(symbol: "pills.fill", tint: Color(hex: 0x0A84FF), title: String(localized: "Name")) {
-                    field("Required", text: $draft.name, focus: .name, next: .brand)
+                    field(String(localized: "Required"), text: $draft.name, focus: .name, next: .brand)
                         .textInputAutocapitalization(.words)
                 }
                 ControlRow(symbol: "tag.fill", tint: Color(hex: 0x5E5CE6), title: String(localized: "Brand")) {
-                    field("Optional", text: $draft.brandName, focus: .brand, next: .strength)
+                    field(String(localized: "Optional"), text: $draft.brandName, focus: .brand, next: .strength)
                         .textInputAutocapitalization(.words)
                 }
                 ControlRow(symbol: "scalemass.fill", tint: Color(hex: 0x30B0C7), title: String(localized: "Strength")) {
-                    field("Optional", text: $draft.strength, focus: .strength, next: .reason)
+                    field(String(localized: "Optional"), text: $draft.strength, focus: .strength, next: .reason)
                 }
                 ControlRow(symbol: "heart.fill", tint: Color(hex: 0xFF375F), title: String(localized: "Taking it for")) {
-                    field("Optional", text: $draft.reason, focus: .reason, next: .instructions)
+                    field(String(localized: "Optional"), text: $draft.reason, focus: .reason, next: .instructions)
                 }
                 ControlRow(symbol: "list.clipboard.fill", tint: Color(hex: 0xFF9F0A), title: String(localized: "Instructions"), showsDivider: false) {
                     field(String(localized: "e.g. With food"), text: $draft.instructions, focus: .instructions)

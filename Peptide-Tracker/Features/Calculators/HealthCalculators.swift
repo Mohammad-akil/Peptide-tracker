@@ -60,12 +60,10 @@ enum HealthCalculator: String, CaseIterable, Identifiable, Codable {
 
     /// Where the formula comes from (Guideline 1.4.1 asks health apps to
     /// cite their sources).
-    var source: (title: String, url: URL) {
+    var source: HealthSource {
         switch self {
-        case .bmi:
-            (String(localized: "World Health Organization – BMI"), URL(string: "https://www.who.int/data/gho/data/themes/topics/topic-details/GHO/body-mass-index")!)
-        case .bmr, .tdee, .macros:
-            (String(localized: "Mifflin MD, St Jeor ST et al. Am J Clin Nutr, 1990"), URL(string: "https://pubmed.ncbi.nlm.nih.gov/2305711/")!)
+        case .bmi: .bmi
+        case .bmr, .tdee, .macros: .calories
         }
     }
 }

@@ -34,10 +34,10 @@ private struct MedicineListPage: View {
 
             Grid(alignment: .leading, horizontalSpacing: 14, verticalSpacing: 10) {
                 GridRow {
-                    header("Medicine")
-                    header("Dose")
-                    header("Times")
-                    header("Left")
+                    header(String(localized: "Medicine"))
+                    header(String(localized: "Dose"))
+                    header(String(localized: "Times"))
+                    header(String(localized: "Left"))
                     header(String(localized: "Runs out"))
                 }
                 Divider().gridCellUnsizedAxes(.horizontal)

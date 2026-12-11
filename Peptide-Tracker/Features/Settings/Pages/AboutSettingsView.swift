@@ -8,7 +8,7 @@ struct AboutSettingsView: View {
         SettingsPageScaffold(page: .about) {
             GroupedSection(title: String(localized: "Your privacy")) {
                 VStack(alignment: .leading, spacing: 12) {
-                    Label("Your medicines, doses and refills are saved on this iPhone and, with iCloud sync on, in your private iCloud. There’s no account, and nothing is sent to us or anyone else.", systemImage: "iphone")
+                    Label("Your medicines, doses and refills are saved on this device. There’s no account, and your health data isn’t sent to us or anyone else.", systemImage: "iphone")
                     Label("Reminders are scheduled on the device. An exported medicine list goes only where you share it.", systemImage: "bell")
                     Label("Deleting the app deletes everything it saved.", systemImage: "trash")
                 }
@@ -30,10 +30,18 @@ struct AboutSettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
 
+            GroupedSection(title: String(localized: "Medical sources")) {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(HealthSource.allCases) { SourceLink(source: $0) }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 8)
+            }
+
             GroupedSection {
                 linkRow(String(localized: "Privacy Policy"), symbol: "hand.raised.fill", tint: Color(hex: 0x0A84FF), url: AppLinks.privacyPolicy)
                 linkRow(String(localized: "Terms of Use"), symbol: "doc.text.fill", tint: Color(hex: 0x8E8E93), url: AppLinks.termsOfUse)
-                linkRow("Website", symbol: "safari.fill", tint: Color(hex: 0x30B0C7), url: AppLinks.website, showsDivider: false)
+                linkRow(String(localized: "Website"), symbol: "safari.fill", tint: Color(hex: 0x30B0C7), url: AppLinks.website, showsDivider: false)
             }
 
             GroupedSection {

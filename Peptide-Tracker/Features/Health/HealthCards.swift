@@ -286,7 +286,7 @@ struct WeightCard: View {
         let reached = total > 0 ? current <= goal : current >= goal
         return VStack(alignment: .leading, spacing: 8) {
             HStack {
-                Text(reached ? "Goal reached" : String(localized: "\(unit.format(left)) to go"))
+                Text(reached ? String(localized: "Goal reached") : String(localized: "\(unit.format(left)) to go"))
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(reached ? Urgency.healthy.ink : AppTheme.ColorToken.primaryText)
                 Spacer(minLength: 8)

@@ -34,8 +34,8 @@ extension Date {
     func relativeDay(now: Date = .now) -> String {
         let days = Calendar.current.days(from: self, to: now)
         switch days {
-        case ...0: return "today"
-        case 1: return "yesterday"
+        case ...0: return String(localized: "today")
+        case 1: return String(localized: "yesterday")
         default: return String(localized: "\(days) days ago")
         }
     }

@@ -106,7 +106,7 @@ struct TodayShareCard: View {
                 Spacer(minLength: 0)
                 ring
                 VStack(spacing: 6) {
-                    Text(isDone ? "All doses taken" : String(localized: "\(data.todayTaken) of \(data.todayDue) taken"))
+                    Text(isDone ? String(localized: "All doses taken") : String(localized: "\(data.todayTaken) of \(data.todayDue) taken"))
                         .font(ShareCardFont.rounded(format.isStory ? 30 : 24, .heavy))
                         .foregroundStyle(theme.primary)
                     Text(isDone ? "Another day on track." : "Keeping on track, one dose at a time.")

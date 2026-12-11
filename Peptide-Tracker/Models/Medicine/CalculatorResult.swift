@@ -22,7 +22,15 @@ enum HistoryRange: String, CaseIterable, Identifiable {
     case threeMonths = "3M", sixMonths = "6M", nineMonths = "9M", year = "1Y", all = "All"
 
     var id: String { rawValue }
-    var title: String { rawValue }
+    var title: String {
+        switch self {
+        case .threeMonths: String(localized: "3M")
+        case .sixMonths: String(localized: "6M")
+        case .nineMonths: String(localized: "9M")
+        case .year: String(localized: "1Y")
+        case .all: String(localized: "All")
+        }
+    }
 
     var months: Int? {
         switch self {

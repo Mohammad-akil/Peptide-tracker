@@ -76,7 +76,8 @@ enum GLP1Medication: String, Codable, CaseIterable {
     var isInjectable: Bool { !isPill }
 
     /// Insulin combinations are dosed in units; everything else in mg.
-    var doseUnit: String { [.xultophy, .soliqua].contains(self) ? "units" : "mg" }
+    var usesUnits: Bool { [.xultophy, .soliqua].contains(self) }
+    var doseUnit: String { usesUnits ? String(localized: "units") : "mg" }
 
     /// "0.25 mg", "16 units".
     func doseLabel(_ dose: Double) -> String {
@@ -156,11 +157,12 @@ enum GLP1Frequency: CaseIterable {
 enum GoalPace: Int, CaseIterable {
     case steady, balanced, fast
 
+    /// Tops out at about 2 lb a week, the upper end of the CDC's guidance.
     var kilogramsPerWeek: Double {
         switch self {
         case .steady: 0.3
         case .balanced: 0.7
-        case .fast: 1.1
+        case .fast: 0.9
         }
     }
 

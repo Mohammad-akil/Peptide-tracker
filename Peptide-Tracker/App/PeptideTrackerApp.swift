@@ -123,7 +123,5 @@ struct PeptideTrackerApp: App {
         // the profile photo, a frame after the splash has gone.
         await Task.yield()
         appDelegate.store.preload()
-        // Then bring in anything from iCloud and back up what's here.
-        CloudSync.shared.start(store: appDelegate.store)
     }
 }

@@ -43,11 +43,11 @@ struct HeightQuestion: View {
             Group {
                 if answers.usesImperialHeight {
                     HStack(spacing: 0) {
-                        wheel(feet, range: 3...7, unit: "ft")
-                        wheel(inches, range: 0...11, unit: "in")
+                        wheel(feet, range: 3...7, unit: String(localized: "ft"))
+                        wheel(inches, range: 0...11, unit: String(localized: "in"))
                     }
                 } else {
-                    wheel(cm, range: 100...230, unit: "cm")
+                    wheel(cm, range: 100...230, unit: String(localized: "cm"))
                 }
             }
             .frame(height: 200)

@@ -241,7 +241,7 @@ struct AddMedicineFlow: View {
                             .submitLabel(.next)
                     }
                 }
-                labelled("Strength") {
+                labelled(String(localized: "Strength")) {
                     InputCard {
                         TextField("e.g. \(catalogPick?.strengths.first ?? "500 mg")", text: $draft.strength)
                             .font(.system(size: 18, weight: .medium))
@@ -300,8 +300,8 @@ struct AddMedicineFlow: View {
     // MARK: 4 Reason
 
     private let commonReasons = [
-        String(localized: "Blood pressure"), "Diabetes", "Cholesterol", "Heart", "Thyroid",
-        "Pain", "Allergies", "Sleep", "Vitamins", String(localized: "Mental health"),
+        String(localized: "Blood pressure"), String(localized: "Diabetes"), String(localized: "Cholesterol"), String(localized: "Heart"), String(localized: "Thyroid"),
+        String(localized: "Pain"), String(localized: "Allergies"), String(localized: "Sleep"), String(localized: "Vitamins"), String(localized: "Mental health"),
     ]
 
     private var reasonStep: some View {
@@ -521,7 +521,7 @@ struct AddMedicineFlow: View {
         SettingsRow(symbol: "list.clipboard.fill", tint: Color(hex: 0xFF9F0A), title: String(localized: "Instructions"), showsDivider: true) {
             toggle(.instructions)
         } trailing: {
-            Text(draft.instructions.isEmpty ? "None" : draft.instructions)
+            Text(draft.instructions.isEmpty ? String(localized: "None") : draft.instructions)
                 .font(.system(size: 17))
                 .foregroundStyle(AppTheme.ColorToken.secondaryText)
                 .lineLimit(1)

@@ -62,7 +62,7 @@ struct DailyCheckInCard: View {
                 }
                 .frame(width: 42, height: 42)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(doses.isEmpty ? "No doses today" : String(localized: "\(taken) of \(doses.count) doses taken"))
+                    Text(doses.isEmpty ? String(localized: "No doses today") : String(localized: "\(taken) of \(doses.count) doses taken"))
                         .font(.system(size: 15, weight: .semibold))
                         .foregroundStyle(AppTheme.ColorToken.primaryText)
                         .contentTransition(.numericText(value: Double(taken)))

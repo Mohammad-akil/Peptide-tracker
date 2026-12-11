@@ -21,8 +21,8 @@ struct BodyMap: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 16) {
-            side("Front", paths: InjectionSitePaths.frontParsed, viewBox: InjectionSitePaths.frontViewBox)
-            side("Back", paths: InjectionSitePaths.backParsed, viewBox: InjectionSitePaths.backViewBox)
+            side(String(localized: "Front"), paths: InjectionSitePaths.frontParsed, viewBox: InjectionSitePaths.frontViewBox)
+            side(String(localized: "Back"), paths: InjectionSitePaths.backParsed, viewBox: InjectionSitePaths.backViewBox)
         }
     }
 

@@ -32,7 +32,7 @@ enum InjectionSite: String, Codable, CaseIterable, Identifiable {
             case .forearm: String(localized: "Forearm")
             case .flank: String(localized: "Side")
             case .back: String(localized: "Back")
-            case .hamstring: "Back of thigh"
+            case .hamstring: String(localized: "Back of thigh")
             case .calf: String(localized: "Calf")
             }
         }

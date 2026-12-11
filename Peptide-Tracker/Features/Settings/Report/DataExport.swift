@@ -89,7 +89,7 @@ struct DataExportFile: Transferable {
                     log.site?.title ?? "",
                 ]
             }
-        return Self.table(header: ["Date", String(localized: "Scheduled time"), "Medicine", "Amount", "Status", String(localized: "Taken at"), String(localized: "Injection site")], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Scheduled time"), String(localized: "Medicine"), String(localized: "Amount"), String(localized: "Status"), String(localized: "Taken at"), String(localized: "Injection site")], rows: rows)
     }
 
     private func medicinesCSV() -> String {
@@ -110,7 +110,7 @@ struct DataExportFile: Transferable {
             ]
         }
         return Self.table(
-            header: ["Medicine", "Brand", "Strength", "Type", "Days", "Times", String(localized: "Each dose"), String(localized: "In stock"), String(localized: "Days left"), "For", "Instructions", "Added"],
+            header: [String(localized: "Medicine"), String(localized: "Brand"), String(localized: "Strength"), String(localized: "Type"), String(localized: "Days"), String(localized: "Times"), String(localized: "Each dose"), String(localized: "In stock"), String(localized: "Days left"), String(localized: "For"), String(localized: "Instructions"), String(localized: "Added")],
             rows: rows
         )
     }
@@ -119,7 +119,7 @@ struct DataExportFile: Transferable {
         let rows = refills.sorted { $0.date > $1.date }.map { refill -> [String] in
             [Self.day(refill.date), refill.medicineName, "\(refill.amount)", "\(refill.lastsDays)"]
         }
-        return Self.table(header: ["Date", "Medicine", "Amount", String(localized: "Lasts (days)")], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Medicine"), String(localized: "Amount"), String(localized: "Lasts (days)")], rows: rows)
     }
 
     /// One row per day with a mood or a weigh-in, newest first.
@@ -134,7 +134,7 @@ struct DataExportFile: Transferable {
                 kilos[day].map { weightUnit.value(fromKilograms: $0).formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX"))) } ?? "",
             ]
         }
-        return Self.table(header: ["Date", "Mood", String(localized: "Weight (\(weightUnit.rawValue))")], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Mood"), String(localized: "Weight (\(weightUnit.rawValue))")], rows: rows)
     }
 
     private func calculatorsCSV() -> String {
@@ -145,14 +145,14 @@ struct DataExportFile: Transferable {
                 result.kind == .bmi
                     ? result.value.formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX")))
                     : "\(Int(result.value.rounded()))",
-                result.kind == .bmi ? String(localized: "BMI") : "kcal/day",
+                result.kind == .bmi ? String(localized: "BMI") : String(localized: "kcal/day"),
                 result.weightKg.map { weightUnit.value(fromKilograms: $0).formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX"))) } ?? "",
                 result.protein.map(String.init) ?? "",
                 result.carbs.map(String.init) ?? "",
                 result.fat.map(String.init) ?? "",
             ]
         }
-        return Self.table(header: ["Date", "Calculator", "Result", "Unit", String(localized: "Weight (\(weightUnit.rawValue))"), String(localized: "Protein (g)"), String(localized: "Carbs (g)"), String(localized: "Fat (g)")], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Calculator"), String(localized: "Result"), String(localized: "Unit"), String(localized: "Weight (\(weightUnit.rawValue))"), String(localized: "Protein (g)"), String(localized: "Carbs (g)"), String(localized: "Fat (g)")], rows: rows)
     }
 
     private func sideEffectsCSV() -> String {
@@ -167,7 +167,7 @@ struct DataExportFile: Transferable {
                 entry.note,
             ]
         }
-        return Self.table(header: ["Date", String(localized: "Side effect"), "Severity", "Medicine", String(localized: "Injection site"), "Note"], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Side effect"), String(localized: "Severity"), String(localized: "Medicine"), String(localized: "Injection site"), String(localized: "Note")], rows: rows)
     }
 
     // MARK: Formatting

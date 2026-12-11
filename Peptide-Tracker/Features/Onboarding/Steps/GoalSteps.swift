@@ -9,11 +9,11 @@ struct GoalQuestion: View {
     private var currentKg: Double { answers.currentWeightKg ?? OnboardingAnswers.defaultWeightKg }
     private var goalKg: Double { answers.goalWeightKg ?? answers.suggestedGoalKg }
 
-    /// From a BMI of 16 up to the heavier of now and start, so a goal can
-    /// never be set at an unsafe weight.
+    /// From the bottom of the healthy BMI range (18.5) up to the heavier of
+    /// now and start, so a goal can't be set at an underweight BMI.
     private var range: ClosedRange<Double> {
         let metres = heightCm / 100
-        let lower = max(30, 16 * metres * metres)
+        let lower = 18.5 * metres * metres
         let upper = max(currentKg, answers.startWeightKg ?? 0, lower + 10)
         return lower...upper
     }
@@ -67,9 +67,13 @@ struct GoalQuestion: View {
                 goalBMI: bmi
             )
             .stagger(2)
+
+            HealthSourceNote(source: .bmi)
+                .stagger(3)
         }
-        // What's shown is what Continue saves; Skip clears it.
-        .onAppear { if answers.goalWeightKg == nil { answers.goalWeightKg = answers.suggestedGoalKg } }
+        // What's shown is what Continue saves; Skip clears it. Kept in range
+        // so the number, the slider and the saved goal always agree.
+        .onAppear { answers.goalWeightKg = min(max(goalKg, range.lowerBound), range.upperBound) }
     }
 
     private var differenceText: String {
@@ -279,11 +283,11 @@ struct MomentumStep: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 HStack {
-                    marker("Start", startKg)
+                    marker(String(localized: "Start"), startKg)
                     Spacer()
-                    marker("Now", currentKg, alignment: .center)
+                    marker(String(localized: "Now"), currentKg, alignment: .center)
                     Spacer()
-                    marker("Goal", goalKg, alignment: .trailing)
+                    marker(String(localized: "Goal"), goalKg, alignment: .trailing)
                 }
                 GeometryReader { proxy in
                     ZStack(alignment: .leading) {
@@ -294,7 +298,7 @@ struct MomentumStep: View {
                     }
                 }
                 .frame(height: 14)
-                Text(done > 0 && !atGoal ? String(localized: "\(Int((done * 100).rounded()))% of the way there") : "Day one starts now")
+                Text(done > 0 && !atGoal ? String(localized: "\(Int((done * 100).rounded()))% of the way there") : String(localized: "Day one starts now"))
                     .font(.system(size: 14, weight: .semibold))
                     .foregroundStyle(AppTheme.ColorToken.accentInk)
             }
@@ -450,6 +454,9 @@ struct PaceQuestion: View {
                 .contentTransition(.opacity)
                 .animation(.snappy, value: pace)
                 .stagger(3)
+
+            HealthSourceNote(source: .weightLossPace)
+                .stagger(4)
         }
     }
 }

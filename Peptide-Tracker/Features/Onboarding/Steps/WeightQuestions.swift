@@ -71,11 +71,11 @@ struct StartQuestion: View {
     /// Start → now, and the change between them, once both are known.
     private var progressCard: some View {
         HStack(spacing: 0) {
-            stat("Start", answers.startWeightKg.map(answers.weightUnit.format) ?? String(localized: "Not set"))
+            stat(String(localized: "Start"), answers.startWeightKg.map(answers.weightUnit.format) ?? String(localized: "Not set"))
             Image(systemName: "arrow.forward")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(AppTheme.ColorToken.accent)
-            stat("Now", answers.currentWeightKg.map(answers.weightUnit.format) ?? String(localized: "Not set"))
+            stat(String(localized: "Now"), answers.currentWeightKg.map(answers.weightUnit.format) ?? String(localized: "Not set"))
         }
         .padding(.vertical, 18)
         .frame(maxWidth: .infinity)

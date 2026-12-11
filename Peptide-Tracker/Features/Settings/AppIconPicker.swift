@@ -10,7 +10,26 @@ enum AppIconOption: String, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var title: String { self == .roseGold ? String(localized: "Rose Gold") : rawValue.capitalized }
+    var title: String {
+        switch self {
+        case .classic: String(localized: "Classic")
+        case .midnight: String(localized: "Midnight")
+        case .daylight: String(localized: "Daylight")
+        case .lavender: String(localized: "Lavender")
+        case .mint: String(localized: "Mint")
+        case .ocean: String(localized: "Ocean")
+        case .sunset: String(localized: "Sunset")
+        case .gold: String(localized: "Gold")
+        case .mono: String(localized: "Mono")
+        case .injection: String(localized: "Injection")
+        case .aurora: String(localized: "Aurora")
+        case .roseGold: String(localized: "Rose Gold")
+        case .graphite: String(localized: "Graphite")
+        case .neon: String(localized: "Neon")
+        case .emerald: String(localized: "Emerald")
+        case .sapphire: String(localized: "Sapphire")
+        }
+    }
 
     /// The name used in the asset catalog ("RoseGold").
     private var assetName: String { self == .roseGold ? "RoseGold" : rawValue.capitalized }
@@ -25,6 +44,14 @@ enum AppIconOption: String, CaseIterable, Identifiable {
         case free = "Classic"
         case colors = "Colours"
         case premium = "Premium finishes"
+
+        var title: String {
+            switch self {
+            case .free: String(localized: "Classic")
+            case .colors: String(localized: "Colours")
+            case .premium: String(localized: "Premium finishes")
+            }
+        }
     }
 
     var group: Group {
@@ -62,7 +89,7 @@ struct AppIconPicker: View {
 
                     ForEach(AppIconOption.Group.allCases, id: \.self) { group in
                         VStack(alignment: .leading, spacing: 10) {
-                            Text(group.rawValue)
+                            Text(group.title)
                                 .font(.system(size: 13, weight: .semibold))
                                 .foregroundStyle(AppTheme.ColorToken.secondaryText)
                                 .padding(.leading, 4)

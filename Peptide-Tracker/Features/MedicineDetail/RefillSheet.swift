@@ -87,7 +87,7 @@ struct RefillSheet: View {
             VStack(spacing: 0) {
                 changeRow(String(localized: "Runs out"), from: medicine.runOutDate().dayMonth, to: after.runOutDate().dayMonth, showsDivider: true)
                 changeRow(
-                    "Reminder",
+                    String(localized: "Reminder"),
                     from: reminderBefore <= now || medicine.isOrdered ? String(localized: "Sent") : reminderBefore.dayMonth,
                     to: after.reminderDate(now: now).dayMonth,
                     showsDivider: false

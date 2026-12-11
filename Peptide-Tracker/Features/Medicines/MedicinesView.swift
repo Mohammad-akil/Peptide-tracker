@@ -193,7 +193,7 @@ struct MedicinesView: View {
             let soon = sorted.filter { $0.urgency.isRunningLow }
             let stocked = sorted.filter { !$0.urgency.isRunningLow }
             if !soon.isEmpty { section(String(localized: "Refill soon"), soon, now: now) }
-            if !stocked.isEmpty { section("Stocked", stocked, now: now) }
+            if !stocked.isEmpty { section(String(localized: "Stocked"), stocked, now: now) }
         case .name:
             let sorted = matches.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
             section(String(localized: "All medicines"), sorted, now: now)

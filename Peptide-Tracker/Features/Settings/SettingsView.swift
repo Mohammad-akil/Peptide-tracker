@@ -1,9 +1,8 @@
 import SwiftUI
 
 /// The Settings tab, organised like iOS Settings: the profile, today's
-/// check-in and Pro up top, then five sections — Reminders & doses, Health,
-/// Care team, Reports & data, Appearance — each opening a page of its
-/// options, then Help and About. Rows show what's set now.
+/// check-in and Pro up top, then titled sections (Your health, Privacy &
+/// data, Preferences, Support) whose rows open a page each. Rows show what's set now.
 struct SettingsView: View {
     @Environment(MedicineStore.self) private var store
     @Environment(PurchaseStore.self) private var purchases
@@ -18,20 +17,24 @@ struct SettingsView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22) {
+            VStack(alignment: .leading, spacing: 26) {
                 ProfileHeader()
                     .id(profileVersion)
                 DailyCheckInCard()
                 proCard
-                ICloudBackupBanner()
 
-                GroupedSection {
+                GroupedSection(title: String(localized: "Your health")) {
                     SettingsLinkRow(page: .remindersGroup, value: store.settings.notificationsEnabled ? nil : String(localized: "Off"))
                     SettingsLinkRow(page: .health, value: store.latestWeight.map { store.settings.weightUnit.format($0.kilograms) })
+                    SettingsLinkRow(page: .careTeam, value: store.trackingSummary, showsDivider: false)
+                }
+
+                GroupedSection(title: String(localized: "Privacy & data")) {
                     SettingsLinkRow(page: .privacy, value: store.settings.appLock ? String(localized: "Locked") : nil)
-                    SettingsLinkRow(page: .icloud, value: CloudSync.shared.summary)
-                    SettingsLinkRow(page: .careTeam, value: store.trackingSummary)
-                    SettingsLinkRow(page: .data, value: store.reportSummary)
+                    SettingsLinkRow(page: .data, value: store.reportSummary, showsDivider: false)
+                }
+
+                GroupedSection(title: String(localized: "Preferences")) {
                     SettingsLinkRow(page: .appearance, value: AppIconOption.current.title)
                     Button {
                         HapticFeedback.selection()
@@ -42,7 +45,7 @@ struct SettingsView: View {
                     .buttonStyle(RowPressStyle())
                 }
 
-                GroupedSection {
+                GroupedSection(title: String(localized: "Support")) {
                     SettingsLinkRow(page: .help)
                     #if DEBUG
                     SettingsLinkRow(page: .about, value: AboutSettingsView.version)
@@ -90,7 +93,7 @@ struct SettingsView: View {
     @ViewBuilder
     private var proCard: some View {
         if let plan = purchases.activePlan {
-            GroupedSection {
+            GroupedSection(title: String(localized: "Subscription")) {
                 SettingsRowLabel(symbol: "crown.fill", tint: Color(hex: 0xFF9F0A), title: String(localized: "\(Bundle.main.appName) Pro"), value: plan.title)
             }
         }

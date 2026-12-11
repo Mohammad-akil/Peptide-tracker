@@ -326,7 +326,7 @@ struct TodayView: View {
         .buttonStyle(.plain)
         .compatGlass(interactive: true, in: .circle)
         .matchedTransitionSource(id: Self.moodZoomID, in: calendarZoom) { $0.background(.clear).clipShape(RoundedRectangle(cornerRadius: 22)) }
-        .accessibilityLabel(store.checkIn(on: now).map { String(localized: "Mood: \($0.mood.title)") } ?? "Log your mood")
+        .accessibilityLabel(store.checkIn(on: now).map { String(localized: "Mood: \($0.mood.title)") } ?? String(localized: "Log your mood"))
         .sheet(isPresented: $showsMood) {
             MoodSheet()
                 .presentationDetents([.large])

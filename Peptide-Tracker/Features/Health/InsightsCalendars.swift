@@ -221,7 +221,7 @@ struct InsightsLegend: View {
         HStack(spacing: isLarge ? 28 : 16) {
             item(String(localized: "All taken"), fill: InsightsPalette.all)
             item(String(localized: "Some taken"), fill: InsightsPalette.partial)
-            item("Missed", fill: InsightsPalette.missed)
+            item(String(localized: "Missed"), fill: InsightsPalette.missed)
         }
         .font(.system(size: isLarge ? 16 : 13, weight: .medium))
         .foregroundStyle(AppTheme.ColorToken.secondaryText)
@@ -358,7 +358,7 @@ struct DayDetailCard: View {
         if let takenAt = dose.takenAt {
             pill(String(localized: "Taken \(takenAt.formatted(date: .omitted, time: .shortened))"), symbol: "checkmark", fill: AppTheme.ColorToken.accentSoft, ink: AppTheme.ColorToken.accentInk)
         } else if dose.scheduledAt <= now {
-            pill("Missed", symbol: "xmark", fill: InsightsPalette.missed, ink: InsightsPalette.missedInk)
+            pill(String(localized: "Missed"), symbol: "xmark", fill: InsightsPalette.missed, ink: InsightsPalette.missedInk)
         } else {
             pill(String(localized: "To come"), symbol: "clock", fill: AppTheme.ColorToken.controlFill, ink: AppTheme.ColorToken.secondaryText)
         }

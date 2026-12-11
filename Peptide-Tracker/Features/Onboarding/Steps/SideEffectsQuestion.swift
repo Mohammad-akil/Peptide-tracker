@@ -20,6 +20,9 @@ struct SideEffectsQuestion: View {
                     choice(option).stagger(index)
                 }
             }
+
+            HealthSourceNote(source: .sideEffects)
+                .stagger(options.count)
         }
     }
 
