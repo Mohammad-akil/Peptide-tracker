@@ -86,7 +86,7 @@ struct CalculatorSheet: View {
                 case .bmr:
                     bigNumber(bmr(weightKg), unit: String(localized: "kcal / day"), caption: String(localized: "at complete rest"))
                 case .tdee:
-                    bigNumber(BodyMaths.tdee(bmr: bmr(weightKg), activity: activity), unit: String(localized: "kcal / day"), caption: String(localized: "to keep your weight, at \(activity.title.lowercased()) activity"))
+                    bigNumber(BodyMaths.tdee(bmr: bmr(weightKg), activity: activity), unit: String(localized: "kcal / day"), caption: String(localized: "to keep your weight, at \(activity.title.midSentence) activity"))
                 case .macros:
                     macrosResult(weightKg)
                 }
@@ -259,7 +259,7 @@ struct CalculatorSheet: View {
         }
         .chartXAxis {
             AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                AxisValueLabel(format: .dateTime.month(.abbreviated).day()).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
+                AxisValueLabel(format: .dateTime.locale(AppLanguage.formatLocale).month(.abbreviated).day()).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
             }
         }
         .accessibilityLabel("\(kind.title) trend")
@@ -272,7 +272,7 @@ struct CalculatorSheet: View {
     private func bigNumber(_ value: Int, unit: String, caption: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(value.formatted())
+                Text(value.formatted(.number.locale(AppLanguage.formatLocale)))
                     .font(.system(size: 44, weight: .heavy))
                     .kerning(-1)
                     .monospacedDigit()
@@ -292,7 +292,7 @@ struct CalculatorSheet: View {
         let category = BMICategory(bmi)
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 10) {
-                Text(bmi.formatted(.number.precision(.fractionLength(1))))
+                Text(bmi.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1))))
                     .font(.system(size: 44, weight: .heavy))
                     .kerning(-1)
                     .monospacedDigit()

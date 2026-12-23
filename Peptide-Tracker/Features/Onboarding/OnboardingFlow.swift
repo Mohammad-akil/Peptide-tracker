@@ -13,6 +13,8 @@ struct OnboardingFlow: View {
     @State private var answers = OnboardingAnswers()
     /// Which way the last move went, so Back slides the other way.
     @State private var isMovingForward = true
+    /// While Apple's Health permission sheet is up.
+    @State private var isConnectingHealth = false
 
     init(startingAt step: OnboardingStep = .getStarted, onFinish: @escaping (Bool) -> Void) {
         _step = State(initialValue: step)
@@ -96,15 +98,16 @@ struct OnboardingFlow: View {
         case .dose: DoseQuestion(answers: $answers)
         case .device: DeviceQuestion(answers: $answers)
         case .frequency: FrequencyQuestion(answers: $answers)
+        case .nextDose: NextDoseQuestion(answers: $answers)
         case .height: HeightQuestion(answers: $answers)
         case .weight: WeightQuestion(answers: $answers)
         case .start: StartQuestion(answers: $answers)
         case .goal: GoalQuestion(answers: $answers)
         case .momentum: MomentumStep(answers: answers)
         case .pace: PaceQuestion(answers: $answers)
-        case .comparison: ComparisonStep(answers: answers)
         case .sideEffects: SideEffectsQuestion(answers: $answers)
         case .reason: ReasonQuestion(answers: $answers)
+        case .tracking: TrackingQuestion(answers: $answers)
         case .challenges: ChallengesQuestion(answers: $answers)
         case .statements: StatementsStep(answers: $answers)
         case .solution: SolutionStep(answers: answers)
@@ -133,8 +136,9 @@ struct OnboardingFlow: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 8)
         } else {
-            Button("Continue", action: advance)
+            Button("Continue", action: continueTapped)
                 .buttonStyle(.glassPrimary)
+                .disabled(isConnectingHealth)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 8)
         }
@@ -146,6 +150,29 @@ struct OnboardingFlow: View {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         isMovingForward = target > step
         withAnimation(.spring(response: 0.45, dampingFraction: 0.88)) { step = target }
+    }
+
+    /// Continue: what the step needs doing first, then on.
+    private func continueTapped() {
+        switch step {
+        case .nextDose:
+            answers.addsMedicine = true
+            advance()
+        case .tracking where answers.wantsHealthSync && !store.settings.healthSync:
+            isConnectingHealth = true
+            Task {
+                // Whatever they answer, setup goes on.
+                _ = await HealthSync.shared.turnOn(store: store)
+                isConnectingHealth = false
+                // Back or Skip may have moved on while iOS was asking.
+                if step == .tracking { advance() }
+            }
+        case .tracking:
+            if !answers.wantsHealthSync, store.settings.healthSync { HealthSync.shared.turnOff(store: store) }
+            advance()
+        default:
+            advance()
+        }
     }
 
     private func advance() {
@@ -170,6 +197,8 @@ struct OnboardingFlow: View {
     private func showPaywall() {
         answers.apply(to: &store.settings)
         for entry in answers.weighIns { store.logWeight(kilograms: entry.kilograms, on: entry.day, asksForRating: false) }
+        // Their GLP-1, ready on Today instead of typed in twice.
+        if store.medicines.isEmpty, let medicine = answers.medicine(settings: store.settings) { store.add(medicine) }
         // If they quit here, the next launch skips setup (their answers are
         // saved) and the app's own hard paywall is the gate.
         UserDefaults.standard.set(true, forKey: RootView.welcomeSeenKey)

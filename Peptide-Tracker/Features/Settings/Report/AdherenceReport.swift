@@ -10,7 +10,14 @@ struct AdherenceReport {
         var days: Int { Int(rawValue) ?? 7 }
         var title: String { String(localized: "\(rawValue) days") }
         /// "last 30 days"
-        var phrase: String { String(localized: "last \(rawValue) days") }
+        /// Whole phrases: Arabic changes the word for "days" with the number.
+        var phrase: String {
+            switch self {
+            case .week: String(localized: "last 7 days")
+            case .month: String(localized: "last 30 days")
+            case .quarter: String(localized: "last 90 days")
+            }
+        }
     }
 
     struct Bucket: Identifiable {

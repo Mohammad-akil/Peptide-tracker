@@ -129,7 +129,7 @@ struct TodayWidgetView: View {
                 ring(size: 62, lineWidth: 8)
                 Text("Today")
                     .font(.system(size: 15, weight: .bold))
-                Text(doses.isEmpty ? "No doses" : String(localized: "\(taken) of \(doses.count) taken"))
+                Text(doses.isEmpty ? String(localized: "No doses") : String(localized: "\(taken) of \(doses.count) taken"))
                     .font(.system(size: 12))
                     .foregroundStyle(secondaryInk)
             }

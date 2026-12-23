@@ -69,7 +69,7 @@ struct BodyStatsCard: View {
                     .font(.system(size: 17))
                 Spacer(minLength: 8)
                 if let bmi {
-                    Text(bmi.formatted(.number.precision(.fractionLength(1))))
+                    Text(bmi.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1))))
                         .font(.system(size: 17, weight: .semibold))
                         .monospacedDigit()
                     Text(BMICategory(bmi).title)

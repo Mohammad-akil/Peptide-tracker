@@ -15,6 +15,10 @@
 			</array>
 		</dict>
 	</array>
+	<key>NSHealthShareUsageDescription</key>
+	<string>Doseday reads your weight and steps from Apple Health to show your weight trend and today’s steps. It stays on your device.</string>
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Doseday saves the weights you log in the app to Apple Health.</string>
 	<key>RevenueCatAPIKey</key>
 	<string>$(REVENUECAT_API_KEY)</string>
 </dict>

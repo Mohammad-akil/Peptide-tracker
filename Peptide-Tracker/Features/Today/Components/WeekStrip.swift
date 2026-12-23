@@ -106,7 +106,7 @@ struct WeekStrip: View {
         return HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { index in
                 let day = start.adding(days: index)
-                Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.abbreviated)))
                     .font(.system(size: 13, weight: .medium))
                     .foregroundStyle(showsThisWeek && day == today ? AppTheme.ColorToken.accent : AppTheme.ColorToken.secondaryText)
                     .frame(maxWidth: .infinity)
@@ -326,12 +326,12 @@ struct WeekStrip: View {
     }
 
     private var dayName: String {
-        let date = selection.formatted(.dateTime.day().month(.abbreviated))
+        let date = selection.formatted(.dateTime.locale(AppLanguage.formatLocale).day().month(.abbreviated))
         switch Calendar.current.days(from: today, to: selection) {
         case 0: return String(localized: "Today, \(date)")
         case -1: return String(localized: "Yesterday, \(date)")
         case 1: return String(localized: "Tomorrow, \(date)")
-        default: return String(localized: "\(selection.formatted(.dateTime.weekday(.abbreviated))), \(date)")
+        default: return String(localized: "\(selection.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.abbreviated))), \(date)")
         }
     }
 
@@ -403,7 +403,7 @@ private struct DayCell: View {
     var body: some View {
         Button(action: onSelect) {
             VStack(spacing: 4) {
-                Text(day.formatted(.dateTime.day()))
+                Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).day()))
                     .font(.system(size: 19, weight: .semibold))
                     .monospacedDigit()
                     .foregroundStyle(isSelected ? .white : isToday ? AppTheme.ColorToken.accent : AppTheme.ColorToken.primaryText)

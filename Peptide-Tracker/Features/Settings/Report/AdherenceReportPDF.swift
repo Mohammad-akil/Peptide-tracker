@@ -9,6 +9,8 @@ struct AdherenceReportPDF: Transferable {
     let personName: String?
     /// Side effects, weight, mood and injection sites over the same days.
     var health: VisitHealthSummary?
+    /// What the user wants to ask, still to be ticked off.
+    var questions: [String] = []
 
     static var transferRepresentation: some TransferRepresentation {
         FileRepresentation(exportedContentType: .pdf) { document in
@@ -64,6 +66,18 @@ private struct AdherenceReportPage: View {
                 healthSections(health)
             }
 
+            if !document.questions.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    sectionTitle(String(localized: "Questions for your doctor"))
+                    ForEach(Array(document.questions.enumerated()), id: \.offset) { _, question in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Image(systemName: "square").font(.system(size: 11))
+                            Text(question).font(.system(size: 12)).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+            }
+
             Text("A personal log kept by the patient in \(Bundle.main.appName). Not a medical record.")
                 .font(.system(size: 9))
                 .foregroundStyle(.secondary)
@@ -78,7 +92,7 @@ private struct AdherenceReportPage: View {
 
     /// "Mohammad Akil · Last 30 days, to 19 October 2026"
     private var subtitle: String {
-        let range = String(localized: "Last \(report.period.days) days, to \(report.now.formatted(.dateTime.day().month(.wide).year()))")
+        let range = String(localized: "Last \(report.period.days) days, to \(report.now.formatted(.dateTime.locale(AppLanguage.formatLocale).day().month(.wide).year()))")
         return [document.personName, range].compactMap { $0 }.joined(separator: " · ")
     }
 
@@ -97,10 +111,10 @@ private struct AdherenceReportPage: View {
                 if let start = health.weightStart, let end = health.weightEnd {
                     figure(health.weightUnit.format(end), String(localized: "weight now"))
                     let change = health.weightUnit.value(fromKilograms: end - start)
-                    figure(String(localized: "\(change >= 0 ? "+" : "")\(change.formatted(.number.precision(.fractionLength(1)))) \(health.weightUnit.rawValue)"), String(localized: "change"))
+                    figure(String(localized: "\(change >= 0 ? "+" : "")\(change.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1)))) \(health.weightUnit.rawValue)"), String(localized: "change"))
                 }
                 if let mood = health.moodAverage {
-                    figure(mood.formatted(.number.precision(.fractionLength(1))) + " / 5", String(localized: "average mood"))
+                    figure(mood.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1))) + " / 5", String(localized: "average mood"))
                 }
             }
         }

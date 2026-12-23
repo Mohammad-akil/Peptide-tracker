@@ -5,13 +5,13 @@ import Foundation
 enum OnboardingStep: Int, CaseIterable, Comparable {
     // Raw names double as `-onboarding <step>` debug launch arguments.
     case getStarted, tour, welcome
-    case journey, route, medication, dose, device, frequency
-    case height, weight, start, goal, momentum, pace, comparison
-    case sideEffects, reason
+    case journey, route, medication, dose, device, frequency, nextDose
+    case height, weight, start, goal, momentum, pace
+    case sideEffects, reason, tracking
     case challenges, statements, solution, reminders, demo
     case settingUp, paywall
 
-    static let questionCount = 15
+    static let questionCount = 17
 
     static func < (lhs: Self, rhs: Self) -> Bool { lhs.rawValue < rhs.rawValue }
 
@@ -26,20 +26,22 @@ enum OnboardingStep: Int, CaseIterable, Comparable {
         case .dose: 4
         case .device: 5
         case .frequency: 6
-        case .height: 7
-        case .weight: 8
-        case .start: 9
-        case .goal, .momentum: 10
-        case .pace, .comparison: 11
-        case .sideEffects: 12
-        case .reason: 13
-        case .challenges: 14
-        case .statements, .solution, .reminders, .demo, .settingUp, .paywall: 15
+        case .nextDose: 7
+        case .height: 8
+        case .weight: 9
+        case .start: 10
+        case .goal, .momentum: 11
+        case .pace: 12
+        case .sideEffects: 13
+        case .reason: 14
+        case .tracking: 15
+        case .challenges: 16
+        case .statements, .solution, .reminders, .demo, .settingUp, .paywall: 17
         }
     }
 
     var isQuestion: Bool {
-        [.journey, .route, .medication, .dose, .device, .frequency, .height, .weight, .start, .goal, .pace, .sideEffects, .reason, .challenges, .statements].contains(self)
+        [.journey, .route, .medication, .dose, .device, .frequency, .nextDose, .height, .weight, .start, .goal, .pace, .sideEffects, .reason, .tracking, .challenges, .statements].contains(self)
     }
 
     var next: Self? { Self(rawValue: rawValue + 1) }

@@ -15,6 +15,12 @@ struct OnboardingAnswers {
     var frequency: GLP1Frequency?
     /// The wheel under Custom, 1 to 21.
     var customIntervalDays = 3
+    /// The next dose's day and time; starts at the next full hour.
+    var nextDose = Self.defaultNextDose
+    /// Nil until changed; see `dosesLeft`.
+    var dosesOnHand: Int?
+    /// Continue on "When is your next dose?" adds their medicine; Skip doesn't.
+    var addsMedicine = false
     /// Nil until the wheel is touched, so Skip leaves the profile empty.
     var heightCm: Int?
     var usesImperialHeight = Locale.current.measurementSystem == .us
@@ -30,6 +36,8 @@ struct OnboardingAnswers {
     var otherConcern = ""
     var reasons: Set<GoalReason> = []
     var otherReason = ""
+    var wantsDailyGoals = true
+    var wantsHealthSync = false
     /// Only tailors the later setup screens; never saved.
     var challenges: Set<OnboardingChallenge> = []
     var agreed: Set<OnboardingChallenge> = []
@@ -50,6 +58,45 @@ struct OnboardingAnswers {
         return medication == .other && !typed.isEmpty ? typed : medication.title
     }
 
+    private static var defaultNextDose: Date {
+        Calendar.current.nextDate(after: .now, matching: DateComponents(minute: 0), matchingPolicy: .nextTime) ?? .now
+    }
+
+    /// A box of four pens, or a month of daily doses, until they say.
+    var dosesLeft: Int { dosesOnHand ?? (intervalDays == 1 ? 30 : 4) }
+
+    /// Whether they named the medicine, so it can be added for them.
+    private var namesMedicine: Bool {
+        guard let medication, medication != .dontKnow else { return false }
+        return medication != .other || !otherMedication.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
+    /// The dose as a label: "0.5 mg", or what was typed under Other.
+    private var doseLabel: String {
+        isOtherDose ? otherDose.trimmingCharacters(in: .whitespaces) : (dose.map { (medication ?? .dontKnow).doseLabel($0) } ?? "")
+    }
+
+    /// Their GLP-1, built only from what they entered. Nil when they
+    /// skipped it or didn't say enough.
+    func medicine(settings: AppSettings) -> Medicine? {
+        guard addsMedicine, asks(.nextDose), let medication, let intervalDays else { return nil }
+        let isPill = medication.isPill || route == .pill
+        return Medicine(
+            name: medicationLabel,
+            strength: doseLabel,
+            type: isPill ? .tablet : .injection,
+            color: .purple,
+            stock: dosesLeft,
+            capacity: max(dosesLeft, 1),
+            perDay: 1,
+            intakeTimes: [TimeOfDay(date: nextDose)],
+            reminderDaysBefore: settings.defaultDaysBefore,
+            reminderTime: settings.defaultReminderTime,
+            frequency: intervalDays == 1 ? .daily : .everyNDays(intervalDays),
+            scheduleStart: intervalDays == 1 ? nil : nextDose.startOfDay
+        )
+    }
+
     /// The device question is only for injections.
     var asksDevice: Bool { route != .pill }
 
@@ -59,6 +106,8 @@ struct OnboardingAnswers {
         switch step {
         case .device: asksDevice
         case .start: journey != .notStarted
+        // Needs a medicine and how often it's taken.
+        case .nextDose: journey != .notStarted && namesMedicine && intervalDays != nil
         case .momentum: goalWeightKg != nil
         // Pace only matters when there's weight to lose.
         case .pace: (goalWeightKg ?? .infinity) < (currentWeightKg ?? Self.defaultWeightKg) - 0.05
@@ -91,6 +140,7 @@ struct OnboardingAnswers {
         case .dose: dose = nil; isOtherDose = false; otherDose = ""
         case .device: device = nil; otherDevice = ""
         case .frequency: frequency = nil; customIntervalDays = 3
+        case .nextDose: nextDose = Self.defaultNextDose; dosesOnHand = nil; addsMedicine = false
         case .height: heightCm = nil
         case .weight: currentWeightKg = nil
         case .start: startWeightKg = nil; startDate = nil
@@ -98,6 +148,7 @@ struct OnboardingAnswers {
         case .pace: pace = .balanced
         case .sideEffects: concerns = []; otherConcern = ""
         case .reason: reasons = []; otherReason = ""
+        case .tracking: wantsDailyGoals = true; wantsHealthSync = false
         case .challenges: challenges = []
         case .statements: agreed = []
         default: break
@@ -109,7 +160,7 @@ struct OnboardingAnswers {
         settings.glp1Route = route
         settings.glp1Medication = medication
         settings.glp1OtherMedication = medication == .other ? otherMedication.trimmingCharacters(in: .whitespaces) : ""
-        settings.glp1Dose = isOtherDose ? otherDose.trimmingCharacters(in: .whitespaces) : (dose.map { (medication ?? .dontKnow).doseLabel($0) } ?? "")
+        settings.glp1Dose = doseLabel
         let injects = route != .pill
         settings.glp1Device = injects ? device : nil
         settings.glp1OtherDevice = injects && device == .other ? otherDevice.trimmingCharacters(in: .whitespaces) : ""
@@ -123,6 +174,7 @@ struct OnboardingAnswers {
         settings.weeklyGoalKg = asks(.pace) ? pace.kilogramsPerWeek : nil
         settings.sideEffectConcerns = route == .pill ? concerns.subtracting([.injectionAnxiety]) : concerns
         settings.goalReasons = reasons
+        settings.tracksIntake = wantsDailyGoals
         settings.otherGoalReason = reasons.contains(.other) ? otherReason.trimmingCharacters(in: .whitespaces) : ""
         settings.otherSideEffectConcern = concerns.contains(.other) ? otherConcern.trimmingCharacters(in: .whitespaces) : ""
     }

@@ -1,6 +1,7 @@
 import Foundation
 import ObjectiveC
 import SwiftUI
+import UIKit
 
 /// The languages Doseday ships, plus the runtime switch that makes a choice
 /// take effect at once instead of after a relaunch (the same approach as
@@ -29,6 +30,11 @@ enum AppLanguage: String, CaseIterable, Identifiable {
 
     /// `@AppStorage` key; empty means "follow the device language".
     nonisolated static let storageKey = "appLanguage"
+
+    /// What dates, numbers and letter case follow: the chosen language with
+    /// the phone's region. `Locale.current` keeps the language the app was
+    /// launched in, so formatting with it stays wrong until a relaunch.
+    nonisolated(unsafe) private(set) static var formatLocale = Locale.autoupdatingCurrent
 
     var id: String { rawValue }
     var locale: Locale { Locale(identifier: rawValue) }
@@ -135,10 +141,34 @@ enum AppLanguage: String, CaseIterable, Identifiable {
         UserDefaults.standard.set(language.rawValue, forKey: storageKey)
         UserDefaults.standard.set([language.rawValue], forKey: "AppleLanguages")
 
+        var parts = Locale.Components(identifier: language.rawValue)
+        if parts.languageComponents.region == nil { parts.languageComponents.region = Locale.current.region }
+        formatLocale = Locale(components: parts)
+
         object_setClass(Bundle.main, LanguageBundle.self)
         // A regional English without its own strings falls back to the base.
         let bundle = Bundle.main.path(forResource: language.rawValue, ofType: "lproj").flatMap(Bundle.init(path:))
         objc_setAssociatedObject(Bundle.main, &languageBundleKey, bundle, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+    }
+
+    /// Turns UIKit's side of the app round too. Navigation bars, tabs,
+    /// sheets and pushed screens take their direction from the window scene,
+    /// not from SwiftUI's environment, so without this a switch to or from
+    /// Arabic only shows after a relaunch. Not from `App.init`: there is no
+    /// `UIApplication` yet.
+    static func applyLayoutDirection() {
+        let direction = current.layoutDirection
+        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
+            scene.traitOverrides.layoutDirection = direction == .rightToLeft ? .rightToLeft : .leftToRight
+        }
+        // Views made from now on; the switch rebuilds every screen.
+        let launchedRightToLeft = UIApplication.shared.userInterfaceLayoutDirection == .rightToLeft
+        let attribute: UISemanticContentAttribute = if (direction == .rightToLeft) == launchedRightToLeft {
+            .unspecified
+        } else {
+            direction == .rightToLeft ? .forceRightToLeft : .forceLeftToRight
+        }
+        UIView.appearance().semanticContentAttribute = attribute
     }
 
     /// Call once at launch so a previously chosen language is active before

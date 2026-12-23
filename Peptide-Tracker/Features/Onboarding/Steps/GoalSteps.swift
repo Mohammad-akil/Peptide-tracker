@@ -165,7 +165,7 @@ private struct GoalBMICard: View {
     }
 
     private func format(_ bmi: Double) -> String {
-        bmi.formatted(.number.precision(.fractionLength(1)))
+        bmi.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1)))
     }
 
     private func position(_ bmi: Double, in width: CGFloat) -> CGFloat {
@@ -196,7 +196,7 @@ private struct GoalBMICard: View {
 
                 // Boundaries
                 ForEach([18.5, 25.0, 30.0], id: \.self) { mark in
-                    Text(mark.formatted(.number.precision(.fractionLength(0...1))))
+                    Text(mark.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(0...1))))
                         .font(.system(size: 10, weight: .semibold))
                         .monospacedDigit()
                         .foregroundStyle(AppTheme.ColorToken.tertiaryText)
@@ -440,7 +440,7 @@ struct PaceQuestion: View {
                         Text("You could reach your goal by")
                             .font(.system(size: 13, weight: .medium))
                             .foregroundStyle(AppTheme.ColorToken.secondaryText)
-                        Text(goalDate.formatted(.dateTime.month(.wide).day().year()))
+                        Text(goalDate.formatted(.dateTime.locale(AppLanguage.formatLocale).month(.wide).day().year()))
                             .font(.system(size: 18, weight: .bold))
                             .contentTransition(.numericText())
                     }

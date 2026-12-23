@@ -41,7 +41,7 @@ struct WelcomeView: View {
 
             Spacer(minLength: 16)
 
-            Button("Get started", action: onContinue)
+            Button("Continue", action: onContinue)
                 .buttonStyle(.glassPrimary)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 12)

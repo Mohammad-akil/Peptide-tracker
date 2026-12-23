@@ -18,7 +18,7 @@ struct SideEffectEntry: Identifiable, Codable, Hashable {
     var day: Date { date.startOfDay }
 
     enum Kind: String, Codable, CaseIterable, Identifiable {
-        case nausea, fatigue, headache, appetite, constipation, diarrhea, dizziness, sleep, siteReaction, other
+        case nausea, fatigue, headache, appetite, constipation, diarrhea, dizziness, sleep, heartburn, foodNoise, siteReaction, other
 
         var id: String { rawValue }
 
@@ -32,6 +32,8 @@ struct SideEffectEntry: Identifiable, Codable, Hashable {
             case .diarrhea: String(localized: "Diarrhoea")
             case .dizziness: String(localized: "Dizziness")
             case .sleep: String(localized: "Poor sleep")
+            case .heartburn: String(localized: "Heartburn")
+            case .foodNoise: String(localized: "Food noise")
             case .siteReaction: String(localized: "Site reaction")
             case .other: String(localized: "Other")
             }
@@ -46,6 +48,8 @@ struct SideEffectEntry: Identifiable, Codable, Hashable {
             case .constipation, .diarrhea: "stomach"
             case .dizziness: "tornado"
             case .sleep: "bed.double.fill"
+            case .heartburn: "flame.fill"
+            case .foodNoise: "bubble.left.and.bubble.right.fill"
             case .siteReaction: "bandage.fill"
             case .other: "ellipsis.circle.fill"
             }
@@ -60,6 +64,8 @@ struct SideEffectEntry: Identifiable, Codable, Hashable {
             case .constipation, .diarrhea: Color(hex: 0xA2845E)
             case .dizziness: Color(hex: 0x64D2FF)
             case .sleep: Color(hex: 0x5E5CE6)
+            case .heartburn: Color(hex: 0xFF6B2C)
+            case .foodNoise: Color(hex: 0xBF5AF2)
             case .siteReaction: Color(hex: 0xFF375F)
             case .other: Color(hex: 0x8E8E93)
             }

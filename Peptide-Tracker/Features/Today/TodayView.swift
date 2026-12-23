@@ -43,6 +43,9 @@ struct TodayView: View {
                         )
                         Spacer(minLength: 0)
                     } else {
+                        if store.settings.tracksDoses, selectedDay == now.startOfDay {
+                            TreatmentCards(now: now)
+                        }
                         alerts(now: now)
                         if store.settings.tracksDoses {
                             dayDoses(now: now)
@@ -52,6 +55,9 @@ struct TodayView: View {
                             CompactNote(symbol: "checklist", tint: AppTheme.ColorToken.accent, title: String(localized: "Dose tracking is off"), action: String(localized: "Turn on")) {
                                 router.selectedTab = .settings
                             }
+                        }
+                        if store.settings.showsIntake, selectedDay == now.startOfDay {
+                            IntakeCard(now: now)
                         }
                     }
                 }
@@ -87,7 +93,9 @@ struct TodayView: View {
 
     /// Pinned panel: the month, the reminders bell and the week.
     private func topPanel(now: Date) -> some View {
-        TopPanel(title: selectedDay.monthName, titleValue: Double(monthNumber(of: selectedDay))) {
+        // The short month ("Dec") makes room for the Today button.
+        let title = selectedDay == now.startOfDay ? selectedDay.monthName : selectedDay.monthAbbrev
+        return TopPanel(title: title, titleValue: Double(monthNumber(of: selectedDay))) {
             HStack(spacing: 8) {
                 // Back to today, beside the bell, once another day is picked.
                 if selectedDay != now.startOfDay {
@@ -97,7 +105,11 @@ struct TodayView: View {
                     }
                     .font(.system(size: 15, weight: .semibold))
                     .foregroundStyle(AppTheme.ColorToken.accent)
-                    .padding(.horizontal, 16)
+                    // Never squeezed: without this a long month name left
+                    // only the padding, an empty upright pill.
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 14)
                     .frame(height: 44)
                     .compatGlass(interactive: true, in: .capsule)
                     .transition(.scale(scale: 0.6).combined(with: .opacity))
@@ -112,7 +124,7 @@ struct TodayView: View {
                 WeekStrip(selection: $selectedDay, today: now.startOfDay)
             }
         }
-        .animation(.snappy, value: selectedDay.monthName)
+        .animation(.snappy, value: title)
     }
 
     /// Months counted from year zero, so the title rolls the right way.

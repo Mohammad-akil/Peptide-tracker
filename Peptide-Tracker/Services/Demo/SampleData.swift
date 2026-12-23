@@ -26,23 +26,28 @@ enum SampleData {
             Medicine(name: "Atorvastatin", strength: "20 mg", type: .tablet, color: .teal,
                      stock: 28, capacity: 30, perDay: 1, intakeTimes: [.init(hour: 21, minute: 0)],
                      reminderDaysBefore: 5, reminderTime: .defaultReminder, createdAt: created),
+            // Weekly, and due today, for the dose day card.
+            Medicine(name: "Semaglutide", strength: "0.5 mg", type: .injection, color: .purple,
+                     stock: 3, capacity: 4, perDay: 1, intakeTimes: [.init(hour: 18, minute: 0)],
+                     reminderDaysBefore: 5, reminderTime: .defaultReminder, createdAt: created,
+                     frequency: .everyNDays(7), scheduleStart: now.startOfDay.adding(days: -28)),
         ]
 
-        let injection = medicines[3]
+        let weekly = medicines[6]
         var siteClock: [InjectionSite: Date] = [:]
         var logs: [DoseLog] = []
         // A month of history: nearly everything taken, a few misses so the
         // adherence numbers and week dots have something to show.
         for offset in 1...30 {
             let day = now.startOfDay.adding(days: -offset)
-            for (index, medicine) in medicines.enumerated() {
+            for (index, medicine) in medicines.enumerated() where medicine.isScheduled(on: day) {
                 for time in medicine.intakeTimes {
                     let missed = (offset * 7 + index * 3 + time.hour) % 23 == 0
                     let jitter = TimeInterval(((offset + index) % 9) * 60)
                     let takenAt = missed ? nil : time.on(day).addingTimeInterval(jitter)
                     // Injections rotate round the body, for the site map.
                     var site: InjectionSite?
-                    if medicine.id == injection.id, let takenAt {
+                    if medicine.type == .injection, let takenAt {
                         site = InjectionSite.next(lastUsed: siteClock)
                         siteClock[site!] = takenAt
                     }
@@ -65,7 +70,7 @@ enum SampleData {
 
         var refills: [RefillEvent] = []
         for (index, medicine) in medicines.enumerated() {
-            let pack = medicine.perDay * 30
+            let pack = max(1, Int((Double(medicine.perDay * 30) * medicine.frequency.doseDayFraction).rounded()))
             var date = now.startOfDay.adding(days: -(medicine.capacity - medicine.stock) / max(medicine.perDay, 1) - 1)
             while date > now.adding(days: -175) {
                 refills.append(RefillEvent(
@@ -99,7 +104,7 @@ enum SampleData {
                 date: now.startOfDay.adding(days: -effect.days).addingTimeInterval(10 * 3600),
                 kind: effect.kind,
                 severity: effect.severity,
-                medicineID: injection.id,
+                medicineID: weekly.id,
                 site: effect.kind == .siteReaction ? .thighLeft : nil
             )
         }
@@ -119,7 +124,8 @@ enum SampleData {
             contacts: contacts,
             checkIns: Array(checkIns),
             weights: weights,
-            sideEffects: sideEffects
+            sideEffects: sideEffects,
+            intakes: [DailyIntake(day: now.startOfDay, waterMl: 1250, proteinG: 40, fibreG: 15)]
         )
     }
 }

@@ -75,10 +75,35 @@ enum InjectionSite: String, Codable, CaseIterable, Identifiable {
     /// on both).
     var isOnBack: Bool { [.arm, .glute, .back, .hamstring].contains(area) }
 
-    /// "Left abdomen", "Right back of arm"
+    /// "Left abdomen", "Right back of arm". Whole names, never "left" plus an
+    /// area: word order and endings differ between languages.
     var title: String {
-        let side = side == .left ? String(localized: "Left") : String(localized: "Right")
-        return "\(side) \(area.title.lowercased())"
+        switch self {
+        case .abdomenLeft: String(localized: "Left abdomen")
+        case .abdomenRight: String(localized: "Right abdomen")
+        case .thighLeft: String(localized: "Left thigh")
+        case .thighRight: String(localized: "Right thigh")
+        case .armLeft: String(localized: "Left back of arm")
+        case .armRight: String(localized: "Right back of arm")
+        case .gluteLeft: String(localized: "Left glute")
+        case .gluteRight: String(localized: "Right glute")
+        case .shoulderLeft: String(localized: "Left shoulder")
+        case .shoulderRight: String(localized: "Right shoulder")
+        case .chestLeft: String(localized: "Left chest")
+        case .chestRight: String(localized: "Right chest")
+        case .frontArmLeft: String(localized: "Left front of arm")
+        case .frontArmRight: String(localized: "Right front of arm")
+        case .forearmLeft: String(localized: "Left forearm")
+        case .forearmRight: String(localized: "Right forearm")
+        case .flankLeft: String(localized: "Left side")
+        case .flankRight: String(localized: "Right side")
+        case .backLeft: String(localized: "Left back")
+        case .backRight: String(localized: "Right back")
+        case .hamstringLeft: String(localized: "Left back of thigh")
+        case .hamstringRight: String(localized: "Right back of thigh")
+        case .calfLeft: String(localized: "Left calf")
+        case .calfRight: String(localized: "Right calf")
+        }
     }
 
     /// The order rotation walks through: round the body, alternating sides,

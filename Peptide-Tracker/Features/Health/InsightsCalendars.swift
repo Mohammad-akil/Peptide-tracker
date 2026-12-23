@@ -18,7 +18,7 @@ struct MiniMonth: View {
     var body: some View {
         let isThisMonth = calendar.isDate(.now, equalTo: month, toGranularity: .month)
         VStack(alignment: .leading, spacing: isLarge ? 12 : 6) {
-            Text(month.formatted(.dateTime.month(isLarge ? .wide : .abbreviated)))
+            Text(month.formatted(.dateTime.locale(AppLanguage.formatLocale).month(isLarge ? .wide : .abbreviated)))
                 .font(.system(size: isLarge ? 22 : 15, weight: .bold))
                 .foregroundStyle(isThisMonth ? AppTheme.ColorToken.accent : AppTheme.ColorToken.primaryText)
             if isLarge {
@@ -117,7 +117,7 @@ struct MonthCalendar: View {
             HStack {
                 arrow("chevron.backward", label: String(localized: "Previous month")) { onStep(-1) }
                 Spacer()
-                Text(month.formatted(.dateTime.month(.wide).year()))
+                Text(month.formatted(.dateTime.locale(AppLanguage.formatLocale).month(.wide).year()))
                     .font(.system(size: isLarge ? 24 : 17, weight: .bold))
                     .contentTransition(.opacity)
                 Spacer()
@@ -202,7 +202,7 @@ struct MonthCalendar: View {
     }
 
     private func accessibilityLabel(_ day: Date, summary: DaySummary?) -> String {
-        let date = day.formatted(.dateTime.weekday(.wide).day().month(.wide))
+        let date = day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.wide).day().month(.wide))
         guard let summary else { return String(localized: "\(date), no doses") }
         switch summary.status {
         case .upcoming: return String(localized: "\(date), \(summary.scheduled) doses to come")
@@ -257,10 +257,10 @@ struct DayDetailCard: View {
         VStack(alignment: .leading, spacing: 14) {
             HStack(spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(day.formatted(.dateTime.weekday(.wide)))
+                    Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.wide)))
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(AppTheme.ColorToken.accent)
-                    Text(day.formatted(.dateTime.day().month(.wide)))
+                    Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).day().month(.wide)))
                         .font(.system(size: 22, weight: .heavy))
                         .kerning(-0.4)
                 }
@@ -287,7 +287,7 @@ struct DayDetailCard: View {
                                 .resizable()
                                 .scaledToFit()
                                 .frame(width: 22, height: 22)
-                            Text("Felt \(mood.title.lowercased())")
+                            Text("Felt \(mood.title.lowercased(with: AppLanguage.formatLocale))")
                         }
                         .foregroundStyle(mood.tint)
                         .padding(.leading, 4)

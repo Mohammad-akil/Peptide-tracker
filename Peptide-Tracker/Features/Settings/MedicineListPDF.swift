@@ -48,7 +48,7 @@ private struct MedicineListPage: View {
                             Text([medicine.strength, medicine.typeTitle].filter { !$0.isEmpty }.joined(separator: " · "))
                                 .font(.system(size: 10)).foregroundStyle(.secondary)
                         }
-                        cell("\(medicine.unit.format(medicine.unitsPerIntake)), \(medicine.scheduleTitle.lowercased())")
+                        cell("\(medicine.unit.format(medicine.unitsPerIntake)), \(medicine.scheduleTitle.midSentence)")
                         cell(medicine.scheduleList)
                         cell(medicine.unit.format(medicine.stock))
                         cell(medicine.runOutDate(now: document.date).weekdayDayMonth)
@@ -66,7 +66,7 @@ private struct MedicineListPage: View {
 
     private var subtitle: String {
         let pharmacy = document.pharmacyName.trimmingCharacters(in: .whitespaces)
-        let date = document.date.formatted(.dateTime.day().month(.wide).year())
+        let date = document.date.formatted(.dateTime.locale(AppLanguage.formatLocale).day().month(.wide).year())
         return pharmacy.isEmpty ? String(localized: "As of \(date)") : String(localized: "As of \(date) · Pharmacy: \(pharmacy)")
     }
 

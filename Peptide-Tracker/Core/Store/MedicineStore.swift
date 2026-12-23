@@ -34,6 +34,8 @@ final class MedicineStore {
     private(set) var calculatorResults: [CalculatorResult]
     /// Logged side effects, oldest first.
     private(set) var sideEffects: [SideEffectEntry]
+    /// Water, protein and fibre, one entry per day, oldest first.
+    private(set) var intakes: [DailyIntake]
     var settings: AppSettings {
         didSet { didChange() }
     }
@@ -57,6 +59,7 @@ final class MedicineStore {
         weights = snapshot.weights.sorted { $0.day < $1.day }
         calculatorResults = snapshot.calculatorResults.sorted { $0.day < $1.day }
         sideEffects = snapshot.sideEffects.sorted { $0.date < $1.date }
+        intakes = snapshot.intakes.sorted { $0.day < $1.day }
         settings = snapshot.settings
         lastCountdownDay = snapshot.lastCountdownDay
         lastSaved = snapshot
@@ -384,10 +387,51 @@ final class MedicineStore {
         let isDown = previous.map { kilograms < $0 - 0.05 } ?? false
         let isAtGoal = settings.goalWeightKg.map { kilograms <= $0 + 0.05 } ?? false
         if asksForRating, isDown || isAtGoal { ReviewPrompter.happyMoment(.weightProgress) }
+        // Only weigh-ins the user typed go to Apple Health, never setup's.
+        if asksForRating, settings.healthSync { HealthSync.shared.saveWeight(kilograms: kilograms, on: day) }
     }
 
     func deleteWeight(id: UUID) {
+        let day = weights.first { $0.id == id }?.day
         weights.removeAll { $0.id == id }
+        persist()
+        if let day, settings.healthSync { HealthSync.shared.deleteWeight(on: day) }
+    }
+
+    /// Weigh-ins from Apple Health, by day. Days already logged stay as
+    /// they are.
+    func importWeights(_ kilogramsByDay: [Date: Double]) {
+        let logged = Set(weights.map(\.day))
+        let new = kilogramsByDay
+            .filter { !logged.contains($0.key) && (20...400).contains($0.value) }
+            .map { WeightEntry(day: $0.key, kilograms: $0.value) }
+        guard !new.isEmpty else { return }
+        weights = (weights + new).sorted { $0.day < $1.day }
+        persist()
+    }
+
+    // MARK: - Water, protein and fibre
+
+    func intake(on day: Date) -> DailyIntake {
+        intakes.last { $0.day == day.startOfDay } ?? DailyIntake(day: day.startOfDay)
+    }
+
+    /// Adds to the day's amount, or takes away with a negative one.
+    func addIntake(_ kind: IntakeKind, _ amount: Int, on day: Date = .now) {
+        HapticFeedback.impact()
+        setIntake(kind, to: intake(on: day)[kind] + amount, on: day)
+    }
+
+    func setIntake(_ kind: IntakeKind, to amount: Int, on day: Date = .now) {
+        var entry = intake(on: day)
+        entry[kind] = amount
+        if let index = intakes.lastIndex(where: { $0.day == entry.day }) {
+            guard intakes[index] != entry else { return }
+            intakes[index] = entry
+        } else {
+            intakes.append(entry)
+            intakes.sort { $0.day < $1.day }
+        }
         persist()
     }
 
@@ -432,6 +476,38 @@ final class MedicineStore {
 
     func deleteSideEffect(id: UUID) {
         sideEffects.removeAll { $0.id == id }
+        persist()
+    }
+
+    /// What today's check-in already holds, by kind.
+    func sideEffectCheckIn(kinds: [SideEffectEntry.Kind], now: Date = .now) -> [SideEffectEntry.Kind: SideEffectEntry.Severity] {
+        var picks: [SideEffectEntry.Kind: SideEffectEntry.Severity] = [:]
+        for entry in sideEffects where entry.day == now.startOfDay && kinds.contains(entry.kind) {
+            picks[entry.kind] = entry.severity
+        }
+        return picks
+    }
+
+    /// Saves a whole check-in at once: adds what's new today, updates what
+    /// changed, and removes what was set back to None.
+    func saveSideEffectCheckIn(_ picks: [SideEffectEntry.Kind: SideEffectEntry.Severity], kinds: [SideEffectEntry.Kind], now: Date = .now) {
+        // Linked to the weekly medicine if there is one, else the one taken
+        // most recently, which is most often right.
+        let medicineID = treatmentPlans(now: now).first?.medicine.id
+            ?? doseLogs.filter(\.isTaken).max { ($0.takenAt ?? .distantPast) < ($1.takenAt ?? .distantPast) }?.medicineID
+        for kind in kinds {
+            let index = sideEffects.lastIndex { $0.kind == kind && $0.day == now.startOfDay }
+            if let severity = picks[kind] {
+                if let index {
+                    sideEffects[index].severity = severity
+                } else {
+                    sideEffects.append(SideEffectEntry(date: now, kind: kind, severity: severity, medicineID: medicineID))
+                }
+            } else if let index {
+                sideEffects.remove(at: index)
+            }
+        }
+        sideEffects.sort { $0.date < $1.date }
         persist()
     }
 
@@ -541,6 +617,7 @@ final class MedicineStore {
         checkIns = sample.checkIns
         weights = sample.weights
         sideEffects = sample.sideEffects
+        intakes = sample.intakes
         lastCountdownDay = sample.lastCountdownDay
         didChange()
     }
@@ -549,6 +626,7 @@ final class MedicineStore {
     /// included, as if the app were new.
     func eraseEverything() {
         ProfilePhoto.remove()
+        ProgressPhotoLibrary.shared.removeAll()
         settings = AppSettings()
         deleteAllData()
     }
@@ -562,6 +640,7 @@ final class MedicineStore {
         weights = []
         calculatorResults = []
         sideEffects = []
+        intakes = []
         lastCountdownDay = nil
         didChange()
     }
@@ -630,7 +709,8 @@ final class MedicineStore {
             checkIns: checkIns,
             weights: weights,
             calculatorResults: calculatorResults,
-            sideEffects: sideEffects
+            sideEffects: sideEffects,
+            intakes: intakes
         )
     }
 

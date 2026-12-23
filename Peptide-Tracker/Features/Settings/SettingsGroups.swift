@@ -99,6 +99,8 @@ struct HealthGroupView: View {
     @State private var showsMood = false
     @State private var showsSideEffects = false
     @State private var showsSharps = false
+    @State private var showsIntake = false
+    @State private var showsPhotos = false
 
     var body: some View {
         SettingsPageScaffold(page: .health) {
@@ -116,6 +118,12 @@ struct HealthGroupView: View {
                     action: { showsWeight = true }
                 ) {
                     SettingsTile(symbol: "scalemass.fill", tint: Color(hex: 0x30B0C7))
+                }
+                SettingsSheetRow(title: String(localized: "Progress photos"), action: { showsPhotos = true }) {
+                    SettingsTile(symbol: "photo.fill.on.rectangle.fill", tint: Color(hex: 0x5E5CE6))
+                }
+                SettingsSheetRow(title: String(localized: "Daily goals"), action: { showsIntake = true }) {
+                    SettingsTile(symbol: "drop.fill", tint: Color(hex: 0x0A84FF))
                 }
                 SettingsSheetRow(
                     title: String(localized: "Side effects"),
@@ -137,6 +145,8 @@ struct HealthGroupView: View {
                 }
             }
 
+            AppleHealthSection()
+
             GroupedSection(title: String(localized: "Calculators"), footer: String(localized: "Estimates with their sources. Save a result to follow your trend over time.")) {
                 ForEach(Array(HealthCalculator.allCases.enumerated()), id: \.element) { index, kind in
                     SettingsSheetRow(
@@ -152,6 +162,8 @@ struct HealthGroupView: View {
         }
         .sheet(item: $calculator) { CalculatorSheet(kind: $0) }
         .sheet(isPresented: $showsWeight) { WeightSheet() }
+        .sheet(isPresented: $showsIntake) { IntakeSheet() }
+        .sheet(isPresented: $showsPhotos) { ProgressPhotosSheet() }
         .sheet(isPresented: $showsSideEffects) { SideEffectsSheet() }
         .sheet(isPresented: $showsSharps) { SharpsSheet() }
         .sheet(isPresented: $showsMood) {

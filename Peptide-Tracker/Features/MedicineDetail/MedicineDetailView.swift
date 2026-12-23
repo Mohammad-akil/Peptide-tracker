@@ -48,6 +48,9 @@ struct MedicineDetailView: View {
                 if PenLifeCard.applies(to: medicine.type) {
                     PenLifeCard(medicine: medicine, now: now)
                 }
+                #if DEBUG
+                LevelEstimateCard(medicine: medicine, now: now)
+                #endif
                 StockForecastCard(medicine: medicine, refills: store.refills(for: medicine.id), now: now)
             }
             .padding(.horizontal, AppTheme.Spacing.medium)

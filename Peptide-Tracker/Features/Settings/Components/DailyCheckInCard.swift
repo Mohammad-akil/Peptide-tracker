@@ -106,13 +106,13 @@ struct DailyCheckInCard: View {
                         }
                     }
                     .frame(height: 22)
-                    Text(day.formatted(.dateTime.weekday(.narrow)))
+                    Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.narrow)))
                         .font(.system(size: 11, weight: day == today ? .bold : .medium))
                         .foregroundStyle(day == today ? AppTheme.ColorToken.accent : AppTheme.ColorToken.tertiaryText)
                 }
                 .frame(maxWidth: .infinity)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(day.weekdayDayMonth), \(checkIn.map { "felt \($0.mood.title.lowercased())" } ?? "no check-in")")
+                .accessibilityLabel("\(day.weekdayDayMonth), \(checkIn.map { String(localized: "Felt \($0.mood.title.lowercased(with: AppLanguage.formatLocale))") } ?? String(localized: "Not logged"))")
             }
         }
     }

@@ -73,7 +73,8 @@ struct JourneyPaywallView: View {
     // MARK: Top
 
     /// What Pro unlocks, in the order people care about.
-    private static let benefits: [(symbol: String, tint: Color, title: String, detail: String)] = [
+    /// Built each time, so it follows a language switch.
+    private static var benefits: [(symbol: String, tint: Color, title: String, detail: String)] { [
         ("syringe.fill", Color(hex: 0x6A45D8), String(localized: "Stay on top of every dose"), String(localized: "Reminders for shots and pills, right on time.")),
         ("figure.arms.open", Color(hex: 0x2388FB), String(localized: "Rotate injection sites"), String(localized: "See where you injected last and where to go next.")),
         ("target", Color(hex: 0xF5405C), String(localized: "Hit your goal weight"), String(localized: "Log weigh-ins and watch your progress toward your goal.")),
@@ -84,7 +85,7 @@ struct JourneyPaywallView: View {
         ("function", Color(hex: 0x1A9DB3), String(localized: "Health calculators"), String(localized: "BMI, daily calories and macros in seconds.")),
         ("square.grid.2x2.fill", Color(hex: 0xB04FDE), String(localized: "Home Screen widgets"), String(localized: "Your next dose and supply at a glance.")),
         ("lock.shield.fill", Color(hex: 0x3A2380), String(localized: "Private by design"), String(localized: "Privacy mode hides medicine names on your screen.")),
-    ]
+    ] }
 
     private func benefit(_ symbol: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
@@ -129,14 +130,6 @@ struct JourneyPaywallView: View {
             .disabled(purchases.isPurchasing)
             .padding(.top, 12)
 
-            Text(purchases.disclosure(for: plan))
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(AppTheme.ColorToken.secondaryText)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .contentTransition(.opacity)
-                .padding(.top, 8)
-
             PaywallLegalLinks(onRestore: restore)
         }
         .padding(.horizontal, AppTheme.Spacing.mediumLarge)
@@ -151,8 +144,8 @@ struct JourneyPaywallView: View {
         }
     }
 
-    /// Yearly offers its free trial; the badge and the line under the button
-    /// give the length. Monthly, or an account with no trial left, says Continue.
+    /// Yearly offers its free trial; the badge and the
+    /// yearly tile give the length and what follows. Monthly, or an account with no trial left, says Continue.
     private var callToAction: String {
         if plan == .yearly, purchases.trialDays(for: .yearly) != nil { return String(localized: "Start free trial") }
         return String(localized: "Continue")
@@ -206,14 +199,17 @@ private struct JourneyPlanTile: View {
 
     private var suffix: String {
         switch plan {
-        case .monthly: "/mo"
-        case .yearly: "/yr"
+        case .monthly: String(localized: "/mo")
+        case .yearly: String(localized: "/yr")
         }
     }
 
     private var detail: String {
         switch plan {
         case .yearly:
+            // With a trial, the tile itself says what happens after it: there's
+            // no terms line under the button (Guideline 3.1.2).
+            if let days = purchases.trialDays(for: .yearly) { return String(localized: "Free for \(days) days, then billed yearly") }
             if let perMonth = purchases.yearlyPerMonth { return String(localized: "Just \(perMonth)/mo, billed yearly") }
             return String(localized: "Billed yearly · Cancel anytime")
         case .monthly: return String(localized: "Billed monthly")
@@ -269,7 +265,7 @@ private struct JourneyPlanTile: View {
     }
 
     private var title: some View {
-        Text(plan.title.uppercased())
+        Text(plan.title.uppercased(with: AppLanguage.formatLocale))
             .font(.system(size: 13, weight: .heavy))
             .kerning(0.3)
     }
@@ -299,25 +295,34 @@ private struct JourneyPlanTile: View {
 
 // MARK: - Phone preview
 
-/// A real screenshot of the app (Today, with the tab bar) inside a phone
-/// outline, cropped and faded at the bottom.
+/// A real screenshot of the app (Today, with the tab bar) inside the same
+/// iPhone frame as the App Store screenshots, faded at the bottom.
 private struct PaywallPhonePreview: View {
-    private let width: CGFloat = 230
+    private let width: CGFloat = 236
+    /// The frame picture is 900 × 1840; its clear screen starts at
+    /// (48, 46) and is 804 × 1748, the screenshot's own shape.
+    private var scale: CGFloat { width / 900 }
 
     var body: some View {
-        Image("paywall-app-preview")
-            .resizable()
-            .scaledToFill()
-            .frame(width: width, height: 270, alignment: .top)
-            .clipShape(.rect(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous))
-            .overlay {
-                UnevenRoundedRectangle(topLeadingRadius: 30, topTrailingRadius: 30, style: .continuous)
-                    .strokeBorder(AppTheme.ColorToken.primaryText.opacity(0.85), lineWidth: 5)
-            }
-            .mask(LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
-            .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Preview of Doseday's Today screen with your doses and refills.")
+        ZStack(alignment: .topLeading) {
+            Image("paywall-app-preview")
+                .resizable()
+                // 2 points of the picture tuck under the frame on each side.
+                .frame(width: 808 * scale, height: 1752 * scale)
+                .clipShape(.rect(cornerRadius: 118 * scale, style: .continuous))
+                .offset(x: 46 * scale, y: 44 * scale)
+            Image("paywall-iphone-frame")
+                .resizable()
+                .frame(width: width, height: 1840 * scale)
+        }
+        // Always left to right: the phone itself isn't mirrored.
+        .environment(\.layoutDirection, .leftToRight)
+        .frame(width: width, height: 280, alignment: .top)
+        .clipped()
+        .mask(LinearGradient(stops: [.init(color: .black, location: 0.7), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+        .shadow(color: .black.opacity(0.08), radius: 16, y: 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Preview of Doseday's Today screen with your doses and refills.")
     }
 }
 

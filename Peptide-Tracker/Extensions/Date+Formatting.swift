@@ -44,6 +44,9 @@ extension Date {
 extension Int {
     /// "five", "twelve"
     var spelledOut: String {
-        NumberFormatter.localizedString(from: NSNumber(value: self), number: .spellOut)
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .spellOut
+        formatter.locale = AppLanguage.formatLocale
+        return formatter.string(from: NSNumber(value: self)) ?? "\(self)"
     }
 }

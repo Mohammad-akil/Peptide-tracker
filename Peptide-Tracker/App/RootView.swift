@@ -46,6 +46,7 @@ struct RootView: View {
         .animation(.easeInOut(duration: 0.4), value: showsOnboarding)
         // Toasts and confetti draw in their own window above every sheet.
         .onAppear {
+            AppLanguage.applyLayoutDirection()
             OverlayWindow.install(router: router)
             // Privacy mode's lock screen, above the toasts.
             LockWindow.install()
@@ -102,6 +103,8 @@ struct RootView: View {
                     .presentationBackground(AppTheme.ColorToken.cardBackground)
             case .sideEffects:
                 SideEffectsSheet()
+            case .sideEffectCheckIn:
+                SideEffectCheckInSheet()
             case .screenshotStudio:
                 #if DEBUG
                 ScreenshotStudioView()

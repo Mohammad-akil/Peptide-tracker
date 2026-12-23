@@ -181,6 +181,6 @@ struct TravelSettingsView: View {
         var calendar = Calendar.current
         calendar.timeZone = home
         let date = time.on(Date.now, calendar: calendar)
-        return date.formatted(.dateTime.hour().minute())
+        return date.formatted(.dateTime.locale(AppLanguage.formatLocale).hour().minute())
     }
 }

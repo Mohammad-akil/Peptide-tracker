@@ -78,7 +78,7 @@ struct CalendarView: View {
     // MARK: Top panel
 
     private var topPanel: some View {
-        TopPanel(title: openMonth.map { $0.formatted(.dateTime.month(.wide)) } ?? String(localized: "Calendar"),
+        TopPanel(title: openMonth.map { $0.formatted(.dateTime.locale(AppLanguage.formatLocale).month(.wide)) } ?? String(localized: "Calendar"),
                  titleValue: openMonth.map { Double(calendar.component(.month, from: $0)) },
                  contentWidth: AppTheme.Layout.wide) {
             Button { showsShare = true } label: {
@@ -208,7 +208,7 @@ struct CalendarView: View {
                         MiniMonth(month: month, summaries: summaries)
                     }
                     .buttonStyle(.pressable)
-                    .accessibilityLabel(month.formatted(.dateTime.month(.wide).year()))
+                    .accessibilityLabel(month.formatted(.dateTime.locale(AppLanguage.formatLocale).month(.wide).year()))
                     .accessibilityHint("Opens the month")
                 }
             }
@@ -390,7 +390,9 @@ extension Calendar {
 
     /// "M T W T F S S", starting on the user's first weekday.
     var orderedVeryShortWeekdays: [String] {
-        let symbols = veryShortStandaloneWeekdaySymbols
+        var calendar = self
+        calendar.locale = AppLanguage.formatLocale
+        let symbols = calendar.veryShortStandaloneWeekdaySymbols
         let start = firstWeekday - 1
         return Array(symbols[start...] + symbols[..<start])
     }

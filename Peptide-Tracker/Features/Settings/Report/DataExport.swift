@@ -31,6 +31,7 @@ struct DataExportFile: Transferable {
     var weightUnit = WeightUnit.kg
     var calculatorResults: [CalculatorResult] = []
     var sideEffects: [SideEffectEntry] = []
+    var intakes: [DailyIntake] = []
 
     /// One file per kind, from a snapshot of the store.
     @MainActor
@@ -39,7 +40,7 @@ struct DataExportFile: Transferable {
             DataExportFile(
                 kind: $0, medicines: store.medicines, doseLogs: store.doseLogs, refills: store.refills,
                 checkIns: store.checkIns, weights: store.weights, weightUnit: store.settings.weightUnit,
-                calculatorResults: store.calculatorResults, sideEffects: store.sideEffects
+                calculatorResults: store.calculatorResults, sideEffects: store.sideEffects, intakes: store.intakes
             )
         }
     }
@@ -122,19 +123,23 @@ struct DataExportFile: Transferable {
         return Self.table(header: [String(localized: "Date"), String(localized: "Medicine"), String(localized: "Amount"), String(localized: "Lasts (days)")], rows: rows)
     }
 
-    /// One row per day with a mood or a weigh-in, newest first.
+    /// One row per day with a mood, a weigh-in or a daily goal, newest first.
     private func healthCSV() -> String {
         let moods = Dictionary(checkIns.map { ($0.day, $0.mood) }, uniquingKeysWith: { _, last in last })
         let kilos = Dictionary(weights.map { ($0.day, $0.kilograms) }, uniquingKeysWith: { _, last in last })
-        let days = Set(moods.keys).union(kilos.keys).sorted(by: >)
+        let intake = Dictionary(intakes.map { ($0.day, $0) }, uniquingKeysWith: { _, last in last })
+        let days = Set(moods.keys).union(kilos.keys).union(intake.keys).sorted(by: >)
         let rows = days.map { day -> [String] in
             [
                 Self.day(day),
                 moods[day]?.title ?? "",
                 kilos[day].map { weightUnit.value(fromKilograms: $0).formatted(.number.precision(.fractionLength(1)).grouping(.never).locale(Locale(identifier: "en_US_POSIX"))) } ?? "",
+                intake[day].map { "\($0.waterMl)" } ?? "",
+                intake[day].map { "\($0.proteinG)" } ?? "",
+                intake[day].map { "\($0.fibreG)" } ?? "",
             ]
         }
-        return Self.table(header: [String(localized: "Date"), String(localized: "Mood"), String(localized: "Weight (\(weightUnit.rawValue))")], rows: rows)
+        return Self.table(header: [String(localized: "Date"), String(localized: "Mood"), String(localized: "Weight (\(weightUnit.rawValue))"), "\(IntakeKind.water.title) (ml)", "\(IntakeKind.protein.title) (g)", "\(IntakeKind.fibre.title) (g)"], rows: rows)
     }
 
     private func calculatorsCSV() -> String {

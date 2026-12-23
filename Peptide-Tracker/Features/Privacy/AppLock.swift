@@ -165,6 +165,8 @@ enum LockWindow {
 
 private struct LockScreenView: View {
     @State private var lock = AppLock.shared
+    /// This window outlives a language switch, so it watches for one.
+    @AppStorage(AppLanguage.storageKey) private var languageRaw = ""
 
     var body: some View {
         let shows = lock.isLocked || lock.isObscured
@@ -201,6 +203,7 @@ private struct LockScreenView: View {
                 }
             }
             .padding(24)
+            .id(languageRaw)
         }
         .opacity(shows ? 1 : 0)
         .animation(.easeOut(duration: 0.25), value: shows)

@@ -43,6 +43,8 @@ final class AppRouter {
         case notificationPermission
         /// Health → Side effects, opened from elsewhere.
         case sideEffects
+        /// Every common side effect on one screen, for today.
+        case sideEffectCheckIn
         /// Debug builds: the App Store screenshot studio.
         case screenshotStudio
 
@@ -55,6 +57,7 @@ final class AppRouter {
             case .injectionSite(let dose): "site-\(dose.id)"
             case .notificationPermission: "permission"
             case .sideEffects: "sideEffects"
+            case .sideEffectCheckIn: "sideEffectCheckIn"
             case .screenshotStudio: "screenshotStudio"
             }
         }

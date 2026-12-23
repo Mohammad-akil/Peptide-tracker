@@ -127,8 +127,22 @@ struct AppSettings: Codable, Hashable {
     var sharpsCapacity = 100
     /// When the container was last emptied (or started); counting starts here.
     var sharpsEmptiedAt: Date?
+    /// Questions for the next appointment, printed in the doctor report.
+    var visitQuestions: [VisitQuestion] = []
+    /// Water, protein and fibre on Today. Nil until the user chooses:
+    /// shown to people who said they take a GLP-1, hidden otherwise.
+    var tracksIntake: Bool?
+    var intakeGoals = IntakeGoals()
+    /// Apple Health: on only after the user turns it on.
+    var healthSync = false
+    /// The newest weigh-in brought in from Apple Health.
+    var healthImportedThrough: Date?
 
     init() {}
+
+    var showsIntake: Bool { tracksIntake ?? (glp1Journey != nil) }
+    /// Fluid ounces for people who use pounds.
+    var usesOunces: Bool { weightUnit == .lb }
 
     /// The time zone dose reminders are planned in.
     var doseTimeZone: TimeZone {
@@ -165,7 +179,8 @@ struct AppSettings: Codable, Hashable {
         case doseReminders, skippedSiteAreas
         case weightUnit, heightCm, birthYear, sex
         case appLock, keepsHomeTime, homeTimeZoneID
-        case tracksSharps, sharpsCapacity, sharpsEmptiedAt
+        case tracksSharps, sharpsCapacity, sharpsEmptiedAt, visitQuestions
+        case tracksIntake, intakeGoals, healthSync, healthImportedThrough
         case glp1Journey, glp1Route, glp1Medication, glp1OtherMedication, glp1Dose, glp1Device, glp1OtherDevice, glp1IntervalDays, glp1StartDate, goalWeightKg, weeklyGoalKg, sideEffectConcerns, otherSideEffectConcern, goalReasons, otherGoalReason
     }
 
@@ -203,6 +218,11 @@ struct AppSettings: Codable, Hashable {
         tracksSharps = try c.decodeIfPresent(Bool.self, forKey: .tracksSharps) ?? defaults.tracksSharps
         sharpsCapacity = try c.decodeIfPresent(Int.self, forKey: .sharpsCapacity) ?? defaults.sharpsCapacity
         sharpsEmptiedAt = try c.decodeIfPresent(Date.self, forKey: .sharpsEmptiedAt)
+        visitQuestions = try c.decodeIfPresent([VisitQuestion].self, forKey: .visitQuestions) ?? defaults.visitQuestions
+        tracksIntake = try c.decodeIfPresent(Bool.self, forKey: .tracksIntake)
+        intakeGoals = try c.decodeIfPresent(IntakeGoals.self, forKey: .intakeGoals) ?? defaults.intakeGoals
+        healthSync = try c.decodeIfPresent(Bool.self, forKey: .healthSync) ?? defaults.healthSync
+        healthImportedThrough = try c.decodeIfPresent(Date.self, forKey: .healthImportedThrough)
         glp1Journey = try c.decodeIfPresent(GLP1Journey.self, forKey: .glp1Journey)
         glp1Route = try c.decodeIfPresent(GLP1Route.self, forKey: .glp1Route)
         glp1Medication = try c.decodeIfPresent(GLP1Medication.self, forKey: .glp1Medication)

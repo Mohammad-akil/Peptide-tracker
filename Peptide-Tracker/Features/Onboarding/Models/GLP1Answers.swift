@@ -81,7 +81,7 @@ enum GLP1Medication: String, Codable, CaseIterable {
 
     /// "0.25 mg", "16 units".
     func doseLabel(_ dose: Double) -> String {
-        String(localized: "\(dose.formatted(.number.precision(.fractionLength(0...2)))) \(doseUnit)")
+        String(localized: "\(dose.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(0...2)))) \(doseUnit)")
     }
 
     /// The choices worth showing for how the user takes it. Other and

@@ -254,7 +254,7 @@ final class ReminderScheduler {
             content.title = String(localized: "Time for \(settings.notificationName(for: dose.medicine))")
             let amount = dose.medicine.unit.format(dose.medicine.unitsPerIntake)
             if dose.medicine.type == .injection, settings.tracksDoses, let site = sites.next() {
-                content.body = String(localized: "\(amount) · Next site: \(site.title.lowercased()). Tap to log it.")
+                content.body = String(localized: "\(amount) · Next site: \(site.title). Tap to log it.")
             } else {
                 content.body = String(localized: "\(amount) · Tap to tick it off.")
             }

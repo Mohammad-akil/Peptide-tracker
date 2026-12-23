@@ -69,7 +69,7 @@ struct ShareMoment {
     }
     var monthFullDays: Int { monthDays.filter { month[$0]?.status == .all }.count }
 
-    var dateLabel: String { now.formatted(.dateTime.day().month(.abbreviated).year()) }
+    var dateLabel: String { now.formatted(.dateTime.locale(AppLanguage.formatLocale).day().month(.abbreviated).year()) }
 
     /// The cards worth sharing right now, the most relevant first.
     var variants: [ShareCardVariant] {
@@ -201,7 +201,7 @@ struct ShareWeekDots: View {
                         }
                     }
                     .frame(width: 32, height: 32)
-                    Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                    Text(day.date.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.narrow)))
                         .font(ShareCardFont.rounded(11, .semibold))
                         .foregroundStyle(theme.secondary)
                 }
@@ -260,7 +260,7 @@ struct WeekShareCard: View {
                         .frame(maxWidth: .infinity)
                         .background(theme.subtle.opacity(0.5), in: RoundedRectangle(cornerRadius: 7, style: .continuous))
                     }
-                    Text(day.date.formatted(.dateTime.weekday(.narrow)))
+                    Text(day.date.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.narrow)))
                         .font(ShareCardFont.rounded(11, .semibold))
                         .foregroundStyle(theme.secondary)
                 }
@@ -283,7 +283,7 @@ struct MonthShareCard: View {
     }
 
     var body: some View {
-        ShareCardScaffold(format: format, theme: theme, eyebrow: data.monthStart.formatted(.dateTime.month(.wide)), eyebrowIcon: "calendar", footnote: data.monthStart.formatted(.dateTime.year())) {
+        ShareCardScaffold(format: format, theme: theme, eyebrow: data.monthStart.formatted(.dateTime.locale(AppLanguage.formatLocale).month(.wide)), eyebrowIcon: "calendar", footnote: data.monthStart.formatted(.dateTime.locale(AppLanguage.formatLocale).year())) {
             VStack(alignment: .leading, spacing: format.isStory ? 18 : 10) {
                 Spacer(minLength: 0)
                 VStack(alignment: .leading, spacing: 2) {
@@ -310,7 +310,7 @@ struct MonthShareCard: View {
                 RoundedRectangle(cornerRadius: cell * 0.3, style: .continuous)
                     .fill(fill(status, isFuture: day > data.now))
                     .overlay {
-                        Text(day.formatted(.dateTime.day()))
+                        Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).day()))
                             .font(ShareCardFont.rounded(cell * 0.36, .bold))
                             .foregroundStyle(status == .all ? theme.onAccent : theme.secondary)
                     }
@@ -351,7 +351,7 @@ struct MoodShareCard: View {
                             Circle().fill(top.tint.opacity(0.35)).frame(width: 180, height: 180).blur(radius: 30)
                         }
                     VStack(spacing: 4) {
-                        Text("Mostly \(top.title.lowercased())")
+                        Text("Mostly \(top.title.lowercased(with: AppLanguage.formatLocale))")
                             .font(ShareCardFont.rounded(format.isStory ? 32 : 26, .heavy))
                             .foregroundStyle(theme.primary)
                         Text("\(data.moodsLogged) of 7 days checked in")
@@ -371,7 +371,7 @@ struct MoodShareCard: View {
                                 }
                             }
                             .frame(width: 34, height: 34)
-                            Text(entry.day.formatted(.dateTime.weekday(.narrow)))
+                            Text(entry.day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.narrow)))
                                 .font(ShareCardFont.rounded(11, .semibold))
                                 .foregroundStyle(theme.secondary)
                         }

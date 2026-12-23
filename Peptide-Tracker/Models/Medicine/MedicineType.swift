@@ -154,5 +154,11 @@ enum MedicineColor: String, Codable, CaseIterable, Identifiable {
 }
 
 extension String {
-    var capitalizedFirst: String { prefix(1).uppercased() + dropFirst() }
+    var capitalizedFirst: String { String(prefix(1)).uppercased(with: AppLanguage.formatLocale) + dropFirst() }
+
+    /// For a title used inside a sentence. German keeps its capitals (nouns
+    /// have them), and Turkish needs its own rules for i.
+    var midSentence: String {
+        AppLanguage.current == .german ? self : lowercased(with: AppLanguage.formatLocale)
+    }
 }

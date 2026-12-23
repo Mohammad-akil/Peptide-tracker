@@ -133,6 +133,222 @@
         }
       }
     },
+    "NSHealthShareUsageDescription" : {
+      "comment" : "Privacy - Health Share Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يقرأ Doseday وزنك وخطواتك من Apple Health لعرض تغيّر وزنك وخطوات اليوم. تبقى البيانات على جهازك."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday liest Gewicht und Schritte aus Apple Health, um deinen Gewichtsverlauf und die heutigen Schritte zu zeigen. Die Daten bleiben auf deinem Gerät."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Doseday reads your weight and steps from Apple Health to show your weight trend and today’s steps. It stays on your device."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday lee tu peso y tus pasos de Apple Health para mostrar la evolución de tu peso y los pasos de hoy. Los datos se quedan en tu dispositivo."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday lee tu peso y tus pasos de Apple Health para mostrar la evolución de tu peso y los pasos de hoy. Los datos se quedan en tu dispositivo."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday lit votre poids et vos pas dans Apple Health pour afficher l’évolution de votre poids et vos pas du jour. Ces données restent sur votre appareil."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday lit votre poids et vos pas dans Apple Health pour afficher l’évolution de votre poids et vos pas du jour. Ces données restent sur votre appareil."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday आपके वज़न का रुझान और आज के कदम दिखाने के लिए Apple Health से वज़न और कदम पढ़ता है। यह डेटा आपके डिवाइस पर ही रहता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday membaca berat dan langkah Anda dari Apple Health untuk menampilkan tren berat dan langkah hari ini. Data tetap di perangkat Anda."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday legge peso e passi da Apple Health per mostrare l’andamento del peso e i passi di oggi. I dati restano sul tuo dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "体重の推移と今日の歩数を表示するため、Apple Healthから体重と歩数を読み取ります。データはデバイス内に保存されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체중 변화와 오늘 걸음 수를 보여 주기 위해 Apple Health에서 체중과 걸음 수를 읽습니다. 데이터는 기기에만 저장됩니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Doseday lê seu peso e seus passos do Apple Health para mostrar a evolução do peso e os passos de hoje. Os dados ficam no seu dispositivo."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday считывает вес и шаги из Apple Health, чтобы показывать динамику веса и шаги за сегодня. Данные остаются на вашем устройстве."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday, kilo değişiminizi ve bugünkü adımlarınızı göstermek için Apple Health’ten kilonuzu ve adımlarınızı okur. Veriler cihazınızda kalır."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday 从 Apple Health 读取体重和步数，以显示体重趋势和今日步数。数据仅保留在你的设备上。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday 從 Apple Health 讀取體重和步數，以顯示體重趨勢和今日步數。資料只會保留在你的裝置上。"
+          }
+        }
+      }
+    },
+    "NSHealthUpdateUsageDescription" : {
+      "comment" : "Privacy - Health Update Usage Description",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يحفظ Doseday الأوزان التي تسجّلها في التطبيق في Apple Health."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday sichert die in der App eingetragenen Gewichte in Apple Health."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Doseday saves the weights you log in the app to Apple Health."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday guarda en Apple Health los pesos que registras en la app."
+          }
+        },
+        "es-MX" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday guarda en Apple Health los pesos que registras en la app."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday enregistre dans Apple Health les poids que vous notez dans l’app."
+          }
+        },
+        "fr-CA" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday enregistre dans Apple Health les poids que vous notez dans l’app."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday ऐप में दर्ज किया गया वज़न Apple Health में सेव करता है।"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday menyimpan berat yang Anda catat di aplikasi ke Apple Health."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday salva in Apple Health i pesi che registri nell’app."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アプリで記録した体重をApple Healthに保存します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "앱에 기록한 체중을 Apple Health에 저장합니다."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "O Doseday salva no Apple Health os pesos que você registra no app."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday сохраняет в Apple Health вес, который вы записываете в приложении."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday, uygulamada kaydettiğiniz kiloları Apple Health’e kaydeder."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday 会将你在 App 中记录的体重保存到 Apple Health。"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doseday 會將你在 App 中記錄的體重儲存到 Apple Health。"
+          }
+        }
+      }
+    },
     "NSPhotoLibraryAddUsageDescription" : {
       "comment" : "Privacy - Photo Library Additions Usage Description",
       "extractionState" : "extracted_with_value",

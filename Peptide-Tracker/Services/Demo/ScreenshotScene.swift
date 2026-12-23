@@ -6,7 +6,7 @@ import SwiftUI
 /// screen; the Screenshot Studio (Settings → Developer) captures them.
 enum ScreenshotScene: String, CaseIterable, Identifiable {
     case today, pillbox, medicines, medicine, calendar, reminders
-    case mood, sideEffects, report, health, privacy, travel, settings
+    case mood, sideEffectCheckIn, sideEffects, report, health, privacy, travel, settings
 
     var id: String { rawValue }
 
@@ -19,6 +19,7 @@ enum ScreenshotScene: String, CaseIterable, Identifiable {
         case .calendar: "Calendar"
         case .reminders: "All reminders"
         case .mood: "Mood check-in"
+        case .sideEffectCheckIn: "Side effects check-in"
         case .sideEffects: "Side effects"
         case .report: "Report"
         case .health: "Health"
@@ -37,6 +38,7 @@ enum ScreenshotScene: String, CaseIterable, Identifiable {
         case .calendar: "calendar"
         case .reminders: "bell.fill"
         case .mood: "face.smiling.inverse"
+        case .sideEffectCheckIn: "checklist"
         case .sideEffects: "list.bullet.clipboard.fill"
         case .report: "chart.bar.fill"
         case .health: "heart.fill"
@@ -56,6 +58,7 @@ enum ScreenshotScene: String, CaseIterable, Identifiable {
         case .calendar: "A year of doses at a glance"
         case .reminders: "Every refill reminder, grouped"
         case .mood: "The daily mood check-in"
+        case .sideEffectCheckIn: "Every side effect on one screen"
         case .sideEffects: "Side effects with patterns"
         case .report: "Adherence report for the doctor"
         case .health: "Mood, weight, calculators, sharps"
@@ -95,6 +98,9 @@ enum ScreenshotScene: String, CaseIterable, Identifiable {
             router.push(.reminders)
         case .mood:
             router.showToday(.mood)
+        case .sideEffectCheckIn:
+            router.showToday(nil)
+            router.sheet = .sideEffectCheckIn
         case .sideEffects:
             router.selectedTab = .settings
             router.push(.settings(.health))

@@ -8,15 +8,22 @@ struct SideEffectsSheet: View {
     @Environment(MedicineStore.self) private var store
     @Environment(\.dismiss) private var dismiss
     @State private var editing: SideEffectEntry?
+    @State private var showsCheckIn = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
-                    Button { editing = newEntry() } label: {
-                        Label("Log a side effect", systemImage: "plus")
+                    VStack(spacing: 10) {
+                        Button { showsCheckIn = true } label: {
+                            Label("Check in for today", systemImage: "checklist")
+                        }
+                        .buttonStyle(.primary)
+                        Button { editing = newEntry() } label: {
+                            Label("Log a side effect", systemImage: "plus")
+                        }
+                        .buttonStyle(.secondary)
                     }
-                    .buttonStyle(.primary)
 
                     patterns
                     history
@@ -43,6 +50,7 @@ struct SideEffectsSheet: View {
                 }
             }
         }
+        .sheet(isPresented: $showsCheckIn) { SideEffectCheckInSheet() }
         .sheet(item: $editing) { entry in
             SideEffectEditor(entry: entry, isNew: !store.sideEffects.contains { $0.id == entry.id })
         }

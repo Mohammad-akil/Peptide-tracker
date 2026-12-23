@@ -218,7 +218,7 @@ struct ShareCardEyebrow: View {
     var theme: ShareCardTheme
 
     var body: some View {
-        Label(text.uppercased(), systemImage: systemImage)
+        Label(text.uppercased(with: AppLanguage.formatLocale), systemImage: systemImage)
             .font(ShareCardFont.rounded(11, .bold))
             .tracking(1)
             .foregroundStyle(theme.primary)

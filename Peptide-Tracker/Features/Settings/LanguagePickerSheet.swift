@@ -84,6 +84,7 @@ struct LanguagePickerSheet: View {
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
             AppLanguage.apply(chosen)
+            AppLanguage.applyLayoutDirection()
             languageRaw = chosen.rawValue
             store.rescheduleReminders()
         }

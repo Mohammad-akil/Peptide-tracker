@@ -61,7 +61,7 @@ enum OnboardingChallenge: String, CaseIterable, Hashable {
         case .sideEffects: String(localized: "Log how you feel and look back for patterns.")
         case .sites: String(localized: "Suggests the next site so you can rotate with ease.")
         case .remembering: String(localized: "Every dose is in your history, ready to show your care team.")
-        case .progress: String(localized: "Weight and milestones on one timeline.")
+        case .progress: String(localized: "Weight, daily goals and private progress photos in one place.")
         }
     }
 
@@ -351,7 +351,7 @@ struct FirstDoseDemoStep: View {
                 title: isTaken ? String(localized: "That’s all it takes.") : String(localized: "Log your first dose."),
                 reason: isTaken
                     ? String(localized: "One tap, and it’s in your history. Your reminders and supply update too.")
-                    : String(localized: "This is a practice run. Tap the circle to mark it taken.")
+                    : String(localized: "This is a practice run. Tap “Log dose”.")
             )
             doseCard.stagger(1)
             if isTaken {
@@ -365,47 +365,57 @@ struct FirstDoseDemoStep: View {
         .animation(.snappy, value: isTaken)
     }
 
+    /// The same purple card Today shows on dose day.
+    @ViewBuilder
     private var doseCard: some View {
-        HStack(spacing: 14) {
-            Button {
-                guard !isTaken else { return }
-                HapticFeedback.notification(.success)
-                isTaken = true
-            } label: {
-                ZStack {
-                    Circle()
-                        .strokeBorder(Color(light: 0xCBC6D9, dark: 0x4C4858), lineWidth: 2.5)
-                        .opacity(isTaken ? 0 : 1)
-                    Circle().fill(Color(hex: 0x30B07A)).scaleEffect(isTaken ? 1 : 0.2).opacity(isTaken ? 1 : 0)
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 17, weight: .bold))
-                        .foregroundStyle(.white)
-                        .opacity(isTaken ? 1 : 0)
+        if isTaken {
+            HStack(spacing: 14) {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.largeTitle)
+                    .foregroundStyle(Urgency.healthy.tint)
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(name)
+                        .font(.headline)
+                    Text("Taken just now")
+                        .font(.subheadline)
+                        .foregroundStyle(AppTheme.ColorToken.secondaryText)
                 }
-                .frame(width: 44, height: 44)
-                .contentShape(.circle)
+                Spacer(minLength: 0)
             }
-            .buttonStyle(.plain)
-            .accessibilityLabel(isTaken ? "Taken" : "Mark as taken")
-
-            VStack(alignment: .leading, spacing: 3) {
-                Text(name)
-                    .font(.system(size: 18, weight: .bold))
-                    .strikethrough(isTaken)
-                    .foregroundStyle(isTaken ? AppTheme.ColorToken.secondaryText : AppTheme.ColorToken.primaryText)
-                Text(isTaken ? "Taken just now" : "Due today")
-                    .font(.system(size: 15))
-                    .foregroundStyle(AppTheme.ColorToken.secondaryText)
+            .padding(16)
+            .groupedCard(radius: AppTheme.Radius.card)
+            .accessibilityElement(children: .combine)
+            .transition(.opacity)
+        } else {
+            VStack(alignment: .leading, spacing: 16) {
+                HStack(spacing: 12) {
+                    Image(systemName: answers.route == .pill ? "pill.fill" : "syringe.fill")
+                        .font(.title3.weight(.semibold))
+                        .frame(width: 44, height: 44)
+                        .background(.white.opacity(0.18), in: .circle)
+                        .accessibilityHidden(true)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Dose day")
+                            .font(.subheadline.weight(.semibold))
+                        Text(name)
+                            .font(.title3.weight(.bold))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .foregroundStyle(.white)
+                Button("Log dose") {
+                    HapticFeedback.notification(.success)
+                    isTaken = true
+                }
+                .buttonStyle(OnAccentButtonStyle())
             }
-            Spacer(minLength: 0)
-        }
-        .padding(16)
-        .background(AppTheme.ColorToken.cardBackground, in: .rect(cornerRadius: 24, style: .continuous))
-        .overlay {
-            if !isTaken {
-                RoundedRectangle(cornerRadius: 24, style: .continuous)
-                    .strokeBorder(AppTheme.ColorToken.accent.opacity(0.5), lineWidth: 2)
-            }
+            .padding(16)
+            .background(
+                LinearGradient(colors: [AppTheme.ColorToken.accent, Color(hex: 0x4B2BB0)], startPoint: .topLeading, endPoint: .bottomTrailing),
+                in: .rect(cornerRadius: AppTheme.Radius.card, style: .continuous)
+            )
+            .transition(.opacity)
         }
     }
 }

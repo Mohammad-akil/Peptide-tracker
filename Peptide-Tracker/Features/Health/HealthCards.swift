@@ -36,7 +36,7 @@ struct MoodCard: View {
 
         VStack(spacing: 0) {
             HStack {
-                Text(now.formatted(.dateTime.weekday(.wide).day().month(.wide)))
+                Text(now.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.wide).day().month(.wide)))
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(AppTheme.ColorToken.secondaryText)
                 Spacer(minLength: 8)
@@ -149,7 +149,7 @@ struct MoodCard: View {
                             }
                         }
                         .frame(width: 30, height: 30)
-                        Text(day.formatted(.dateTime.weekday(.abbreviated)))
+                        Text(day.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.abbreviated)))
                             .font(.system(size: 11, weight: isToday ? .bold : .medium))
                             .foregroundStyle(isToday ? AppTheme.ColorToken.accent : AppTheme.ColorToken.tertiaryText)
                     }
@@ -204,7 +204,7 @@ struct WeightCard: View {
 
             if let latest = store.latestWeight {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
-                    Text(unit.value(fromKilograms: latest.kilograms).formatted(.number.precision(.fractionLength(1))))
+                    Text(unit.value(fromKilograms: latest.kilograms).formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1))))
                         .font(.system(size: 34, weight: .heavy))
                         .kerning(-0.8)
                         .monospacedDigit()
@@ -264,7 +264,7 @@ struct WeightCard: View {
         let delta = unit.value(fromKilograms: latest.kilograms) - unit.value(fromKilograms: first.kilograms)
         let sign = delta > 0 ? "+" : delta < 0 ? "−" : ""
         return Label {
-            Text("\(sign)\(abs(delta).formatted(.number.precision(.fractionLength(1)))) \(unit.rawValue) since \(first.day.dayMonth)")
+            Text("\(sign)\(abs(delta).formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1)))) \(unit.rawValue) since \(first.day.dayMonth)")
         } icon: {
             Image(systemName: delta > 0 ? "arrow.up.right" : delta < 0 ? "arrow.down.right" : "equal")
         }
@@ -365,11 +365,11 @@ struct WeightCard: View {
         .chartXAxis {
             if range == .month {
                 AxisMarks(values: .stride(by: .weekOfYear)) { _ in
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated)).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
+                    AxisValueLabel(format: .dateTime.locale(AppLanguage.formatLocale).day().month(.abbreviated)).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
                 }
             } else {
                 AxisMarks(values: .automatic(desiredCount: 4)) { _ in
-                    AxisValueLabel(format: .dateTime.month(.abbreviated)).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
+                    AxisValueLabel(format: .dateTime.locale(AppLanguage.formatLocale).month(.abbreviated)).font(.system(size: 11)).foregroundStyle(AppTheme.ColorToken.tertiaryText)
                 }
             }
         }

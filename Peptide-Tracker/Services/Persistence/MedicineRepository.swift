@@ -15,6 +15,7 @@ struct MedicineSnapshot: Codable, Equatable {
     var weights: [WeightEntry] = []
     var calculatorResults: [CalculatorResult] = []
     var sideEffects: [SideEffectEntry] = []
+    var intakes: [DailyIntake] = []
 
     init(
         medicines: [Medicine] = [],
@@ -26,7 +27,8 @@ struct MedicineSnapshot: Codable, Equatable {
         checkIns: [DailyCheckIn] = [],
         weights: [WeightEntry] = [],
         calculatorResults: [CalculatorResult] = [],
-        sideEffects: [SideEffectEntry] = []
+        sideEffects: [SideEffectEntry] = [],
+        intakes: [DailyIntake] = []
     ) {
         self.medicines = medicines
         self.doseLogs = doseLogs
@@ -38,10 +40,11 @@ struct MedicineSnapshot: Codable, Equatable {
         self.weights = weights
         self.calculatorResults = calculatorResults
         self.sideEffects = sideEffects
+        self.intakes = intakes
     }
 
     private enum CodingKeys: String, CodingKey {
-        case medicines, doseLogs, refills, settings, lastCountdownDay, contacts, checkIns, weights, calculatorResults, sideEffects
+        case medicines, doseLogs, refills, settings, lastCountdownDay, contacts, checkIns, weights, calculatorResults, sideEffects, intakes
     }
 
     /// Tolerates keys added in later versions (`contacts`, `checkIns`), so an older
@@ -58,6 +61,7 @@ struct MedicineSnapshot: Codable, Equatable {
         weights = try c.decodeIfPresent([WeightEntry].self, forKey: .weights) ?? []
         calculatorResults = try c.decodeIfPresent([CalculatorResult].self, forKey: .calculatorResults) ?? []
         sideEffects = try c.decodeIfPresent([SideEffectEntry].self, forKey: .sideEffects) ?? []
+        intakes = try c.decodeIfPresent([DailyIntake].self, forKey: .intakes) ?? []
     }
 }
 

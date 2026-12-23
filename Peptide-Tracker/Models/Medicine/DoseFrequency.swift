@@ -98,7 +98,9 @@ enum DoseFrequency: Codable, Hashable {
 
     /// Monday first, as most of the world reads a week: (weekday, "Mon").
     static var weekdaysMondayFirst: [(day: Int, symbol: String)] {
-        let symbols = Calendar.current.shortWeekdaySymbols
+        var calendar = Calendar.current
+        calendar.locale = AppLanguage.formatLocale
+        let symbols = calendar.shortWeekdaySymbols
         return [2, 3, 4, 5, 6, 7, 1].map { (day: $0, symbol: symbols[$0 - 1]) }
     }
 

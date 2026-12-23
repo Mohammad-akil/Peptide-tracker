@@ -26,6 +26,7 @@ struct ReportSettingsView: View {
                     AdherenceChart(report: report)
                     shareRow
                     byMedicine(report)
+                    VisitQuestionsCard()
                 }
                 dataCard
             }
@@ -48,7 +49,7 @@ struct ReportSettingsView: View {
             if report.due > 0 {
                 ToolbarItem(placement: .topBarTrailing) {
                     ShareLink(
-                        item: AdherenceReportPDF(report: report, personName: personName, health: VisitHealthSummary(store: store, days: period.days)),
+                        item: AdherenceReportPDF(report: report, personName: personName, health: VisitHealthSummary(store: store, days: period.days), questions: store.settings.visitQuestions.filter { !$0.isAsked }.map(\.text)),
                         preview: SharePreview(String(localized: "Doctor visit report"), image: Image(systemName: "chart.bar.doc.horizontal"))
                     ) {
                         Image(systemName: "square.and.arrow.up")

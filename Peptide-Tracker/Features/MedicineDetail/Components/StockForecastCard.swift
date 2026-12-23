@@ -70,7 +70,7 @@ struct StockForecastCard: View {
             .chartXAxis {
                 AxisMarks(values: .stride(by: .day, count: 7)) { _ in
                     AxisGridLine().foregroundStyle(AppTheme.ColorToken.separator)
-                    AxisValueLabel(format: .dateTime.day().month(.abbreviated))
+                    AxisValueLabel(format: .dateTime.locale(AppLanguage.formatLocale).day().month(.abbreviated))
                 }
             }
             .chartYAxis {

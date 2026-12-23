@@ -52,7 +52,7 @@ struct PeptideTrackerApp: App {
             .environment(appDelegate.store)
             .environment(appDelegate.router)
             .environment(appDelegate.purchases)
-            .environment(\.locale, appLanguageRaw.isEmpty ? .current : appLanguage.locale)
+            .environment(\.locale, appLanguageRaw.isEmpty ? .current : AppLanguage.formatLocale)
             .environment(\.layoutDirection, appLanguage.layoutDirection)
             .tint(AppTheme.ColorToken.accent)
             // SF Pro Rounded everywhere: every `.system` font picks it up.
@@ -77,6 +77,8 @@ struct PeptideTrackerApp: App {
                     // Keep a pinned Lock Screen card current: new day, swiped
                     // away, or close to iOS's 8-hour limit.
                     DoseActivityController.refresh(store: appDelegate.store)
+                    // New weigh-ins and today's steps, if Apple Health is on.
+                    Task { await HealthSync.shared.refresh(store: appDelegate.store) }
                 }
             }
         }

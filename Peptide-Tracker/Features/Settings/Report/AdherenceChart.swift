@@ -109,7 +109,7 @@ struct AdherenceChart: View {
     }
 
     private func xLabel(_ date: Date) -> String {
-        report.period == .week ? date.formatted(.dateTime.weekday(.abbreviated)) : date.dayMonth
+        report.period == .week ? date.formatted(.dateTime.locale(AppLanguage.formatLocale).weekday(.abbreviated)) : date.dayMonth
     }
 
     private var accessibilitySummary: String {

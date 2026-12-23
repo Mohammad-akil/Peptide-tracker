@@ -5,6 +5,8 @@ import SwiftUI
 /// when picked.
 struct OnboardingMultiChoice<Detail: View>: View {
     let symbol: String
+    /// Shows Apple's Health icon instead of `symbol`.
+    var showsAppleHealthIcon = false
     let title: String
     var subtitle: String?
     let isSelected: Bool
@@ -18,10 +20,14 @@ struct OnboardingMultiChoice<Detail: View>: View {
                 withAnimation(.snappy) { action() }
             } label: {
                 HStack(spacing: 14) {
-                    Image(systemName: symbol)
-                        .font(.system(size: 22, weight: .semibold))
-                        .foregroundStyle(isSelected ? AppTheme.ColorToken.accent : AppTheme.ColorToken.primaryText)
-                        .frame(width: 30, height: 30)
+                    if showsAppleHealthIcon {
+                        AppleHealthIcon(size: 30)
+                    } else {
+                        Image(systemName: symbol)
+                            .font(.system(size: 22, weight: .semibold))
+                            .foregroundStyle(isSelected ? AppTheme.ColorToken.accent : AppTheme.ColorToken.primaryText)
+                            .frame(width: 30, height: 30)
+                    }
                     VStack(alignment: .leading, spacing: 2) {
                         Text(title)
                             .font(.system(size: 17, weight: .semibold))

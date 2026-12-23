@@ -48,8 +48,8 @@ enum HealthCalculator: String, CaseIterable, Identifiable, Codable {
     /// "24.3" for BMI, "2,150 kcal" for the rest.
     func format(_ value: Double) -> String {
         self == .bmi
-            ? value.formatted(.number.precision(.fractionLength(1)))
-            : String(localized: "\(Int(value.rounded()).formatted()) kcal")
+            ? value.formatted(.number.locale(AppLanguage.formatLocale).precision(.fractionLength(1)))
+            : String(localized: "\(Int(value.rounded()).formatted(.number.locale(AppLanguage.formatLocale))) kcal")
     }
 
     /// The drawn icon in Assets → Calculators ("calc-bmi" …).
