@@ -2,13 +2,16 @@ import SwiftUI
 
 // MARK: - Palette & content
 
-/// The few colours the paywall adds to `AppTheme`: gold for Lifetime and
-/// the Pro crown, green for "included" and reassurance, orange for the
+/// The few colours the paywall adds to `AppTheme`: gold for the savings and
+/// free-trial badge, lilac behind the title, green for "included" and reassurance, orange for the
 /// trial reminder. The accent stays the app's one purple.
 enum PaywallPalette {
     static let accent = AppTheme.ColorToken.accent
     static let accentLight = Color(hex: 0x8A6CF0)
     static let gold = Color(light: 0xE8AE2A, dark: 0xF5C451)
+    /// Behind the title and phone, matching the website's lilac cards.
+    static let wash = Color(light: 0xD9CCFF, dark: 0x33246B)
+    static let deep = Color(hex: 0x1F1147)
     static let goldInk = Color(hex: 0x2A1C00)
     static let green = Color(light: 0x0F9F74, dark: 0x34D399)
     static let orange = Color(light: 0xE8690B, dark: 0xFB923C)

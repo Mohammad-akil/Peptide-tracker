@@ -21,6 +21,7 @@ struct JourneyPaywallView: View {
                 Text("Everything for your GLP-1 journey")
                     .font(.system(size: 30, weight: .heavy))
                     .kerning(-0.6)
+                    .foregroundStyle(AppTheme.ColorToken.accentInk)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 24)
@@ -32,7 +33,7 @@ struct JourneyPaywallView: View {
 
                 VStack(alignment: .leading, spacing: 16) {
                     ForEach(Array(Self.benefits.enumerated()), id: \.offset) { index, item in
-                        benefit(item.symbol, item.title, item.detail)
+                        benefit(item.symbol, item.tint, item.title, item.detail)
                             .appear(isShown, delay: 0.2 + min(Double(index), 6) * 0.05)
                     }
                 }
@@ -42,6 +43,12 @@ struct JourneyPaywallView: View {
             .padding(.bottom, 16)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
+        }
+        .background(alignment: .top) {
+            // Lilac behind the title and phone, fading into the page.
+            LinearGradient(colors: [PaywallPalette.wash, AppTheme.ColorToken.background], startPoint: .top, endPoint: .bottom)
+                .frame(height: 440)
+                .ignoresSafeArea(edges: .top)
         }
         .scrollIndicators(.hidden)
         .scrollBounceBehavior(.basedOnSize)
@@ -66,25 +73,26 @@ struct JourneyPaywallView: View {
     // MARK: Top
 
     /// What Pro unlocks, in the order people care about.
-    private static let benefits: [(symbol: String, title: String, detail: String)] = [
-        ("syringe.fill", String(localized: "Stay on top of every dose"), String(localized: "Reminders for shots and pills, right on time.")),
-        ("figure.arms.open", String(localized: "Rotate injection sites"), String(localized: "See where you injected last and where to go next.")),
-        ("target", String(localized: "Hit your goal weight"), String(localized: "Log weigh-ins and watch your progress toward your goal.")),
-        ("shippingbox.fill", String(localized: "Never run out"), String(localized: "Supply countdowns and refill alerts before you’re low.")),
-        ("face.smiling.inverse", String(localized: "Daily check-ins"), String(localized: "Track mood, energy and side effects day by day.")),
-        ("chart.bar.xaxis", String(localized: "Insights and calendar"), String(localized: "See your adherence and trends over 7, 30 and 90 days.")),
-        ("doc.text.fill", String(localized: "Doctor-ready reports"), String(localized: "Share clean PDF reports and export your data anytime.")),
-        ("function", String(localized: "Health calculators"), String(localized: "BMI, daily calories and macros in seconds.")),
-        ("square.grid.2x2.fill", String(localized: "Home Screen widgets"), String(localized: "Your next dose and supply at a glance.")),
-        ("lock.shield.fill", String(localized: "Private by design"), String(localized: "Privacy mode hides medicine names on your screen.")),
+    private static let benefits: [(symbol: String, tint: Color, title: String, detail: String)] = [
+        ("syringe.fill", Color(hex: 0x6A45D8), String(localized: "Stay on top of every dose"), String(localized: "Reminders for shots and pills, right on time.")),
+        ("figure.arms.open", Color(hex: 0x2388FB), String(localized: "Rotate injection sites"), String(localized: "See where you injected last and where to go next.")),
+        ("target", Color(hex: 0xF5405C), String(localized: "Hit your goal weight"), String(localized: "Log weigh-ins and watch your progress toward your goal.")),
+        ("shippingbox.fill", Color(hex: 0xE8690B), String(localized: "Never run out"), String(localized: "Supply countdowns and refill alerts before you’re low.")),
+        ("face.smiling.inverse", Color(hex: 0xD99A00), String(localized: "Daily check-ins"), String(localized: "Track mood, energy and side effects day by day.")),
+        ("chart.bar.xaxis", Color(hex: 0x0F9F74), String(localized: "Insights and calendar"), String(localized: "See your adherence and trends over 7, 30 and 90 days.")),
+        ("doc.text.fill", Color(hex: 0x6459D6), String(localized: "Doctor-ready reports"), String(localized: "Share clean PDF reports and export your data anytime.")),
+        ("function", Color(hex: 0x1A9DB3), String(localized: "Health calculators"), String(localized: "BMI, daily calories and macros in seconds.")),
+        ("square.grid.2x2.fill", Color(hex: 0xB04FDE), String(localized: "Home Screen widgets"), String(localized: "Your next dose and supply at a glance.")),
+        ("lock.shield.fill", Color(hex: 0x3A2380), String(localized: "Private by design"), String(localized: "Privacy mode hides medicine names on your screen.")),
     ]
 
-    private func benefit(_ symbol: String, _ title: String, _ detail: String) -> some View {
+    private func benefit(_ symbol: String, _ tint: Color, _ title: String, _ detail: String) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
-                .font(.system(size: 17, weight: .semibold))
-                .foregroundStyle(AppTheme.ColorToken.accent)
-                .frame(width: 28, height: 28)
+                .font(.system(size: 16, weight: .semibold))
+                .foregroundStyle(.white)
+                .frame(width: 36, height: 36)
+                .background(tint, in: .rect(cornerRadius: 10, style: .continuous))
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.system(size: 16, weight: .bold))
                 Text(detail)
@@ -108,7 +116,7 @@ struct JourneyPaywallView: View {
                 JourneyPlanTile(plan: .monthly, isSelected: plan == .monthly) { select(.monthly) }
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 16)
+            .padding(.top, 24)
 
             Button(action: buy) {
                 if purchases.isPurchasing {
@@ -135,20 +143,18 @@ struct JourneyPaywallView: View {
         .frame(maxWidth: 560)
         .frame(maxWidth: .infinity)
         .animation(.easeInOut(duration: 0.2), value: plan)
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [AppTheme.ColorToken.background.opacity(0), AppTheme.ColorToken.background], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 28)
-                AppTheme.ColorToken.background
-            }
-            .padding(.top, -28)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
+        .background {
+            UnevenRoundedRectangle(topLeadingRadius: 28, topTrailingRadius: 28, style: .continuous)
+                .fill(AppTheme.ColorToken.cardBackground)
+                .shadow(color: AppTheme.ColorToken.accent.opacity(0.16), radius: 20, y: -4)
+                .ignoresSafeArea(edges: .bottom)
         }
     }
 
+    /// Yearly offers its free trial; the badge and the line under the button
+    /// give the length. Monthly, or an account with no trial left, says Continue.
     private var callToAction: String {
-        if let days = purchases.trialDays(for: plan) { return String(localized: "Start my \(days)-day free trial") }
+        if plan == .yearly, purchases.trialDays(for: .yearly) != nil { return String(localized: "Start free trial") }
         return String(localized: "Continue")
     }
 
@@ -223,19 +229,19 @@ private struct JourneyPlanTile: View {
                 .padding(.top, 16)
                 .padding(.bottom, 12)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(isSelected ? AppTheme.ColorToken.accentSoft : AppTheme.ColorToken.cardBackground, in: shape)
+                .background(isSelected ? AppTheme.ColorToken.accentSoft : AppTheme.ColorToken.background, in: shape)
                 .overlay(shape.strokeBorder(isSelected ? AppTheme.ColorToken.accent : AppTheme.ColorToken.separator, lineWidth: isSelected ? 2 : 1))
                 .overlay(alignment: .top) {
                     if let badge {
                         Text(badge)
                             .font(.system(size: 10, weight: .black))
                             .kerning(0.4)
-                            .foregroundStyle(.white)
+                            .foregroundStyle(isFeatured ? PaywallPalette.goldInk : .white)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 3)
-                            .background(isFeatured ? AppTheme.ColorToken.accent : Color.black, in: .capsule)
+                            .background(isFeatured ? PaywallPalette.gold : PaywallPalette.deep, in: .capsule)
                             .padding(.horizontal, 6)
                             .offset(y: -9)
                     }
